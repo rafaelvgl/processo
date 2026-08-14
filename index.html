@@ -554,7 +554,7 @@ const FIREBASE_CONFIG = {
 
 // 2) Cole aqui sua chave de API da Anthropic (console.anthropic.com → API Keys)
 //    ATENÇÃO: fica visível no código-fonte do site para quem tiver o link.
-const ANTHROPIC_API_KEY = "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";
+const ANTHROPIC_API_KEY = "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";
 
 /* ========================================================================= */
 /* Nota técnica: usamos o SDK "compat" do Firebase (script comum, sem import
@@ -613,13 +613,13 @@ const CONTROLS = [
   {
     id:'ph', name:'Acompanhamento de pH do Processo', group:'Tratamento de Caldo', category:'numeric',
     fields:[
-      {key:'ph_secundario', label:'pH Secundário', specMin:7.00, specMax:7.60},
-      {key:'vazao_secundario', label:'Vazão Caldo Secundário', unit:'m³/h'},
-      {key:'ph_caleado', label:'pH Caleado', specMin:7.00, specMax:7.60},
+      {key:'ph_secundario_lab', label:'pH Secundário — Laboratório', section:'Caldo Secundário', specMin:7.00, specMax:7.60},
+      {key:'ph_secundario_superv', label:'pH Secundário — Supervisório', section:'Caldo Secundário', specMin:7.00, specMax:7.60},
+      {key:'ph_dosado_lab', label:'pH Dosado — Laboratório', section:'Caldo Dosado', specMin:7.00, specMax:7.60},
+      {key:'ph_dosado_superv', label:'pH Dosado — Supervisório', section:'Caldo Dosado', specMin:7.00, specMax:7.60},
       {key:'ph_clarificado', label:'pH Clarificado', specMin:6.80, specMax:7.20},
       {key:'ph_xarope', label:'pH Xarope', specMin:6.00, specMax:6.20},
       {key:'brix_xarope', label:'Brix Xarope', unit:'%', specMin:55, specMax:68},
-      {key:'ph_spray', label:'pH Spray', specMin:7.50, specMax:8.00},
     ]
   },
   {
@@ -694,6 +694,7 @@ const CONTROLS = [
       {key:'tempo_lavagem_centrifugas', label:'Tempo Lavagem Água Centrífugas', section:'Centrífugas', unit:'s', specMax:5},
       {key:'brix_agua_lavador', label:'Brix Água Lavador de Pó', section:'Centrífugas', unit:'%', specMin:8, specMax:10},
       {key:'cor_acucar', label:'Cor do Açúcar', section:'Centrífugas', unit:'UI', specMax:1200},
+      {key:'ph_spray', label:'pH Spray', section:'Centrífugas', specMin:7.50, specMax:8.00},
     ],
     refNotes:['Semente: proporção açúcar:álcool 1:2','Tempo de preparo de semente: acima de 8h','Tempo Massa A: 1h20 a 3h','Lavagem pé da semente: sim','Limpeza filtro água centrífugas: nas paradas por chuva','Avaliação bicos de lavagem: diário','Limpeza telas centrífugas (descontínuas/contínuas): 1x por turno']
   },
@@ -2039,7 +2040,8 @@ function renderHistory(ctrl, body){
    Usa os registros do controle 'ph' e calcula os deltas em tempo real.
    ========================================================================= */
 function phDeltas(rec){
-  const dosado = rec.ph_caleado, clar = rec.ph_clarificado, xarope = rec.ph_xarope;
+  // Delta usa o pH Dosado de Laboratório como referência (valor mais confiável para fins de conformidade)
+  const dosado = rec.ph_dosado_lab, clar = rec.ph_clarificado, xarope = rec.ph_xarope;
   const d1 = (dosado!==null && dosado!==undefined && clar!==null && clar!==undefined) ? Math.abs(dosado-clar) : null;
   const d2 = (clar!==null && clar!==undefined && xarope!==null && xarope!==undefined) ? Math.abs(clar-xarope) : null;
   return {d1, d2};
@@ -2053,7 +2055,10 @@ function renderPhTab(){
   const histWrap = document.getElementById('ph-history');
   const formWrap = document.getElementById('ph-form-body');
 
-  const fDosado = resolvedField(ctrl.id, ctrl.fields.find(f=>f.key==='ph_caleado'));
+  const fSecLab = resolvedField(ctrl.id, ctrl.fields.find(f=>f.key==='ph_secundario_lab'));
+  const fSecSup = resolvedField(ctrl.id, ctrl.fields.find(f=>f.key==='ph_secundario_superv'));
+  const fDosLab = resolvedField(ctrl.id, ctrl.fields.find(f=>f.key==='ph_dosado_lab'));
+  const fDosSup = resolvedField(ctrl.id, ctrl.fields.find(f=>f.key==='ph_dosado_superv'));
   const fClar = resolvedField(ctrl.id, ctrl.fields.find(f=>f.key==='ph_clarificado'));
   const fXarope = resolvedField(ctrl.id, ctrl.fields.find(f=>f.key==='ph_xarope'));
 
@@ -2070,28 +2075,32 @@ function renderPhTab(){
     const d1Avg = d1Vals.length ? d1Vals.reduce((a,b)=>a+b,0)/d1Vals.length : null;
     const d2Avg = d2Vals.length ? d2Vals.reduce((a,b)=>a+b,0)/d2Vals.length : null;
 
-    const stDosado = computeStats(records, 'ph_caleado');
-    const stClar = computeStats(records, 'ph_clarificado');
-    const stXarope = computeStats(records, 'ph_xarope');
-
     const freqHours = getRequiredFrequency('ph');
     const freqPct = freqComplianceForControl(ctrl, records);
 
     kpiWrap.innerHTML =
-      kpiCellHtml({id:'ph', caption:'pH Dosado (Caleado)', value:fmt(lastRec.ph_caleado), secondary:specText(fDosado), ta:turnoAdherence(records, numericIsOk(ctrl.id, fDosado)), out:isOut(fDosado, lastRec.ph_caleado), freqPct, freqHours}) +
+      kpiCellHtml({id:'ph', caption:'pH Secundário — Laboratório', value:fmt(lastRec.ph_secundario_lab), secondary:specText(fSecLab), ta:turnoAdherence(records, numericIsOk(ctrl.id, fSecLab)), out:isOut(fSecLab, lastRec.ph_secundario_lab), freqPct, freqHours}) +
+      kpiCellHtml({id:'ph', caption:'pH Secundário — Supervisório', value:fmt(lastRec.ph_secundario_superv), secondary:specText(fSecSup), ta:turnoAdherence(records, numericIsOk(ctrl.id, fSecSup)), out:isOut(fSecSup, lastRec.ph_secundario_superv), freqPct, freqHours}) +
+      kpiCellHtml({id:'ph', caption:'pH Dosado — Laboratório', value:fmt(lastRec.ph_dosado_lab), secondary:specText(fDosLab), ta:turnoAdherence(records, numericIsOk(ctrl.id, fDosLab)), out:isOut(fDosLab, lastRec.ph_dosado_lab), freqPct, freqHours}) +
+      kpiCellHtml({id:'ph', caption:'pH Dosado — Supervisório', value:fmt(lastRec.ph_dosado_superv), secondary:specText(fDosSup), ta:turnoAdherence(records, numericIsOk(ctrl.id, fDosSup)), out:isOut(fDosSup, lastRec.ph_dosado_superv), freqPct, freqHours}) +
       kpiCellHtml({id:'ph', caption:'pH Clarificado', value:fmt(lastRec.ph_clarificado), secondary:specText(fClar), ta:turnoAdherence(records, numericIsOk(ctrl.id, fClar)), out:isOut(fClar, lastRec.ph_clarificado), freqPct, freqHours}) +
       kpiCellHtml({id:'ph', caption:'pH Xarope', value:fmt(lastRec.ph_xarope), secondary:specText(fXarope), ta:turnoAdherence(records, numericIsOk(ctrl.id, fXarope)), out:isOut(fXarope, lastRec.ph_xarope), freqPct, freqHours}) +
-      kpiCellHtml({id:'ph', caption:'Δ pH Dosado → Clarificado', value:fmt(d1), secondary:`≤ ${fmt(PH_DELTA_SPEC.d1max)} · méd ${fmt(d1Avg)}`, ta:turnoAdherence(records, r=>{const x=phDeltas(r).d1; return x===null?null:x<=PH_DELTA_SPEC.d1max;}), out:d1!==null && d1>PH_DELTA_SPEC.d1max, freqPct, freqHours}) +
+      kpiCellHtml({id:'ph', caption:'Δ pH Dosado (Lab) → Clarificado', value:fmt(d1), secondary:`≤ ${fmt(PH_DELTA_SPEC.d1max)} · méd ${fmt(d1Avg)}`, ta:turnoAdherence(records, r=>{const x=phDeltas(r).d1; return x===null?null:x<=PH_DELTA_SPEC.d1max;}), out:d1!==null && d1>PH_DELTA_SPEC.d1max, freqPct, freqHours}) +
       kpiCellHtml({id:'ph', caption:'Δ pH Clarificado → Xarope', value:fmt(d2), secondary:`≤ ${fmt(PH_DELTA_SPEC.d2max)} · méd ${fmt(d2Avg)}`, ta:turnoAdherence(records, r=>{const x=phDeltas(r).d2; return x===null?null:x<=PH_DELTA_SPEC.d2max;}), out:d2!==null && d2>PH_DELTA_SPEC.d2max, freqPct, freqHours});
 
     const sorted = [...records].sort((a,b)=>b._ts-a._ts);
     const rows = sorted.map(r=>{
       const {d1, d2} = phDeltas(r);
-      const outDosado = isOut(fDosado, r.ph_caleado), outClar = isOut(fClar, r.ph_clarificado), outXarope = isOut(fXarope, r.ph_xarope);
+      const outSecLab = isOut(fSecLab, r.ph_secundario_lab), outSecSup = isOut(fSecSup, r.ph_secundario_superv);
+      const outDosLab = isOut(fDosLab, r.ph_dosado_lab), outDosSup = isOut(fDosSup, r.ph_dosado_superv);
+      const outClar = isOut(fClar, r.ph_clarificado), outXarope = isOut(fXarope, r.ph_xarope);
       const outD1 = d1!==null && d1>PH_DELTA_SPEC.d1max, outD2 = d2!==null && d2>PH_DELTA_SPEC.d2max;
       return `<tr>
         <td>${r._date||''}</td><td>${r._time||''}</td><td>${r._turno||''}</td><td>${r._operador||''}</td>
-        <td style="${outDosado?'color:var(--red);font-weight:700;':''}">${fmt(r.ph_caleado)}</td>
+        <td style="${outSecLab?'color:var(--red);font-weight:700;':''}">${fmt(r.ph_secundario_lab)}</td>
+        <td style="${outSecSup?'color:var(--red);font-weight:700;':''}">${fmt(r.ph_secundario_superv)}</td>
+        <td style="${outDosLab?'color:var(--red);font-weight:700;':''}">${fmt(r.ph_dosado_lab)}</td>
+        <td style="${outDosSup?'color:var(--red);font-weight:700;':''}">${fmt(r.ph_dosado_superv)}</td>
         <td style="${outClar?'color:var(--red);font-weight:700;':''}">${fmt(r.ph_clarificado)}</td>
         <td style="${outXarope?'color:var(--red);font-weight:700;':''}">${fmt(r.ph_xarope)}</td>
         <td style="${outD1?'color:var(--red);font-weight:700;':''}">${fmt(d1)}</td>
@@ -2101,7 +2110,7 @@ function renderPhTab(){
     histWrap.innerHTML = `
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Data</th><th>Hora</th><th>Turno</th><th>Operador</th><th>pH Dosado</th><th>pH Clarificado</th><th>pH Xarope</th><th>Δ Dosado-Clarif</th><th>Δ Clarif-Xarope</th></tr></thead>
+          <thead><tr><th>Data</th><th>Hora</th><th>Turno</th><th>Operador</th><th>pH Sec. Lab</th><th>pH Sec. Superv.</th><th>pH Dosado Lab</th><th>pH Dosado Superv.</th><th>pH Clarificado</th><th>pH Xarope</th><th>Δ Dosado(Lab)-Clarif</th><th>Δ Clarif-Xarope</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
       </div>
