@@ -534,7 +534,9 @@ service cloud.firestore {
   <footer class="page-foot">Painel de operação — dados armazenados em Firebase, compartilhados entre todos os operadores que acessam este site.</footer>
 </main>
 
-<script type="module">
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script>
 /* =========================================================================
    CONFIGURAÇÃO — PREENCHER ANTES DE USAR
    Veja instruções completas na tela de setup que aparece se algo faltar.
@@ -555,9 +557,10 @@ const FIREBASE_CONFIG = {
 const ANTHROPIC_API_KEY = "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";
 
 /* ========================================================================= */
-
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
-import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+/* Nota técnica: usamos o SDK "compat" do Firebase (script comum, sem import
+   de ES Modules) de propósito — módulos ES bloqueiam por CORS quando o
+   arquivo é aberto direto via file:// (duplo clique). Assim funciona tanto
+   local quanto hospedado. */
 
 const CONFIG_OK = FIREBASE_CONFIG.apiKey !== 'SUA_API_KEY_AQUI' && FIREBASE_CONFIG.projectId !== 'SEU_PROJETO';
 const AI_KEY_OK = ANTHROPIC_API_KEY && ANTHROPIC_API_KEY.indexOf('COLE_SUA_CHAVE') === -1;
@@ -574,8 +577,8 @@ function anthropicHeaders(){
 let db = null;
 if(CONFIG_OK){
   try{
-    const fbApp = initializeApp(FIREBASE_CONFIG);
-    db = getFirestore(fbApp);
+    firebase.initializeApp(FIREBASE_CONFIG);
+    db = firebase.firestore();
   }catch(e){
     console.error('Erro ao iniciar Firebase', e);
   }
@@ -584,8 +587,8 @@ if(CONFIG_OK){
 async function fsGet(collectionName, docId){
   if(!db) return null;
   try{
-    const snap = await getDoc(doc(db, collectionName, docId));
-    return snap.exists() ? snap.data() : null;
+    const snap = await db.collection(collectionName).doc(docId).get();
+    return snap.exists ? snap.data() : null;
   }catch(e){
     console.error('Firestore get error', collectionName, docId, e);
     return null;
@@ -594,7 +597,7 @@ async function fsGet(collectionName, docId){
 async function fsSet(collectionName, docId, dataObj){
   if(!db) return false;
   try{
-    await setDoc(doc(db, collectionName, docId), dataObj);
+    await db.collection(collectionName).doc(docId).set(dataObj);
     return true;
   }catch(e){
     console.error('Firestore set error', collectionName, docId, e);
