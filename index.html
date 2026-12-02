@@ -91,7 +91,7 @@
   .ctrl-tag .name-txt{flex:1;min-width:60px;}
   .ctrl-tag:first-child{border-top:none;}
   .ctrl-tag .goto{color:var(--accent);cursor:pointer;text-transform:none;font-weight:700;}
-  .freq-dot{width:6px;height:6px;border-radius:50%;display:inline-block;margin-left:3px;vertical-align:middle;flex-shrink:0;border:1px solid #000;box-sizing:border-box;}
+  .freq-dot{width:11px;height:11px;border-radius:50%;display:inline-block;margin-left:4px;vertical-align:middle;flex-shrink:0;border:1px solid #000;box-sizing:border-box;}
 
   .kpi-cell{
     padding:5px 7px 6px; border-bottom:1px solid var(--line); cursor:pointer;
@@ -402,6 +402,9 @@ service cloud.firestore {
         <span><span class="legend-swatch" style="background:#fff;"></span>dentro da faixa</span>
         <span><span class="legend-swatch" style="background:var(--red);"></span>fora da faixa</span>
         <span>TA / TB / TC = % dentro da faixa por turno</span>
+        <span><i class="freq-dot" style="background:var(--green);margin:0 3px 0 0;"></i>frequência &gt;90%</span>
+        <span><i class="freq-dot" style="background:var(--accent);margin:0 3px 0 0;"></i>70–90%</span>
+        <span><i class="freq-dot" style="background:var(--red);margin:0 3px 0 0;"></i>&lt;70%</span>
       </div>
       <div class="period-sel">Período:
         <select id="period-sel">
@@ -715,7 +718,7 @@ function renderTopbar(){
 function kpiCard(o){
   const dot = (t)=>{
     const c = dotColor(o.freq ? o.freq[t] : null);
-    if(!c) return '';
+    if(!c) return `<span class="freq-dot" style="background:#fff;" title="Turno ${t}: ainda sem dados suficientes para avaliar a frequência"></span>`;
     return `<span class="freq-dot" style="background:${c};" title="Turno ${t}: ${o.freq[t]}% das leituras esperadas (frequência de ${fmt(CFG.freqHours, CFG.freqHours%1===0?0:1)} h)"></span>`;
   };
   const ta = o.ta || {A:null,B:null,C:null};
@@ -773,7 +776,7 @@ function renderPoint(p, recs, freq){
       caption: `Δ bancada ${b.name} × ${p.procShort} (máx ${fmt(CFG.deltaMax[p.key])})`,
       value: lw ? fmt(lw.v) : '—',
       secondary: st ? `méd ${fmt(st.mean)} · máx ${fmt(st.max)}<br>viés médio ${fmtSigned(bias.mean)}` : 'sem dados',
-      out: lw ? dFn(lw.v) : false, ta,
+      out: lw ? dFn(lw.v) : false, ta, freq,
     });
   });
 
