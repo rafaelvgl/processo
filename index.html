@@ -340,6 +340,10 @@
   .legend-box h3{margin:0 0 8px;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:800;}
   .legend-row{font-size:14px;line-height:1.55;padding:4px 0;display:block;}
   .legend-row .legend-swatch{margin-right:6px;}
+  .pc{font-weight:800;}
+  .kpi-cell.is-red .kpi-turno-val .unit{color:#ffe3e1;}
+  .kpi-cell.is-red .kpi-freq-val{border-top-color:#ffb3ae;}
+  .kpi-cell.is-red .pc{background:#fff;border-radius:3px;padding:0 6px;}
   .kpi-freq-val{border-top:1px dashed var(--line);margin-top:4px;padding-top:3px;font-size:13px;color:var(--muted);}
   .period-sel{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);}
   .period-sel select{padding:6px 8px;font-size:12px;border:1.5px solid var(--line-strong);border-radius:3px;background:#fff;}
@@ -470,12 +474,13 @@ service cloud.firestore {
       <h3>Legenda</h3>
       <div class="legend-row"><span class="legend-swatch" style="background:#fff;"></span> Caixa branca: último valor dentro da faixa de controle</div>
       <div class="legend-row"><span class="legend-swatch" style="background:var(--red);"></span> Caixa vermelha: último valor fora da faixa (ou Δ acima do máximo)</div>
-      <div class="legend-row"><b>TA / TB / TC</b>: turnos A, B e C. O número grande é o <b>% das medições dentro da faixa</b> naquele turno.</div>
-      <div class="legend-row"><b>Linha “digitação”</b>: % dos comparativos lançados na frequência exigida (com a tolerância de horário), e a bolinha ao lado do turno mostra o resultado:</div>
-      <div class="legend-row" style="padding-left:14px;"><i class="freq-dot" style="background:var(--green);margin:0 6px 0 0;"></i> verde: acima de 90%</div>
-      <div class="legend-row" style="padding-left:14px;"><i class="freq-dot" style="background:#f5c400;margin:0 6px 0 0;"></i> amarela: de 60% a 90%</div>
-      <div class="legend-row" style="padding-left:14px;"><i class="freq-dot" style="background:var(--red);margin:0 6px 0 0;"></i> vermelha: abaixo de 60%</div>
-      <div class="legend-row" style="padding-left:14px;"><i class="freq-dot" style="background:#fff;margin:0 6px 0 0;"></i> branca: ainda sem dados suficientes</div>
+      <div class="legend-row"><b>TA / TB / TC</b>: turnos A, B e C. A linha <b>“na faixa %”</b> é o % das medições dentro da faixa de controle naquele turno.</div>
+      <div class="legend-row"><b>Linha “digitação %”</b>: % dos comparativos lançados na frequência exigida (com a tolerância de horário).</div>
+      <div class="legend-row"><b>Cor dos números</b> (nas duas linhas):
+        <b style="color:#177a3a;">verde = acima de 90%</b> ·
+        <b style="color:#c48a00;">amarelo = de 60% a 90%</b> ·
+        <b style="color:#d4160d;">vermelho = abaixo de 60%</b> ·
+        <b style="color:#8a8f8c;">— = sem dados suficientes</b></div>
       <div class="legend-row"><b>Δ</b>: diferença absoluta entre o pH da bancada e o do processo. <b>Viés</b>: média de (bancada − processo); positivo = bancada lê acima do processo.</div>
     </div>
   </section>
@@ -746,6 +751,16 @@ function dotColor(p){
   if(p>=60) return '#f5c400';
   return 'var(--red)';
 }
+/** Cor da fonte por faixa: >90 verde · 60–90 amarelo · <60 vermelho */
+function pctColor(p){
+  if(p===null || p===undefined) return '#8a8f8c';
+  if(p>90) return '#177a3a';
+  if(p>=60) return '#c48a00';
+  return '#d4160d';
+}
+function pctSpan(p, title){
+  return `<span class="pc" style="color:${pctColor(p)};"${title?` title="${esc(title)}"`:''}>${p===null||p===undefined?'—':p}</span>`;
+}
 
 /* ---------- dados do período ---------- */
 function periodRecords(){
@@ -777,12 +792,9 @@ function renderTopbar(){
 
 /* ---------- render: monitoramento ---------- */
 function kpiCard(o){
-  const dot = (t)=>{
-    const c = dotColor(o.freq ? o.freq[t] : null);
-    if(!c) return `<span class="freq-dot" style="background:#fff;" title="Turno ${t}: ainda sem dados suficientes para avaliar a frequência"></span>`;
-    return `<span class="freq-dot" style="background:${c};" title="Turno ${t}: ${o.freq[t]}% de aderência à frequência (a cada ${fmt(CFG.freqHours, CFG.freqHours%1===0?0:1)} h)"></span>`;
-  };
   const ta = o.ta || {A:null,B:null,C:null};
+  const fq = o.freq || null;
+  const tipF = t => `Turno ${t}: ${fq[t]===null?'sem dados suficientes':fq[t]+'% dos lançamentos na frequência exigida (a cada '+fmt(CFG.freqHours, CFG.freqHours%1===0?0:1)+' h)'}`;
   return `
     <div class="kpi-cell ${o.out?'is-red':''}">
       <div class="kpi-caption">${o.caption}</div>
@@ -790,12 +802,12 @@ function kpiCard(o){
         <div class="kpi-value">${o.value}</div>
         <div class="kpi-secondary">${o.secondary||''}</div>
       </div>
-      <div class="kpi-turno-lbl"><span>TA${dot('A')}</span><span>TB${dot('B')}</span><span>TC${dot('C')}</span></div>
+      <div class="kpi-turno-lbl"><span>TA</span><span>TB</span><span>TC</span><span></span></div>
       <div class="kpi-turno-val">
-        <span>${ta.A!==null?ta.A:'—'}</span><span>${ta.B!==null?ta.B:'—'}</span><span>${ta.C!==null?ta.C:'—'}</span><span class="unit">na faixa %</span>
+        ${['A','B','C'].map(t=>`<span>${pctSpan(ta[t])}</span>`).join('')}<span class="unit">na faixa %</span>
       </div>
-      ${o.freq ? `<div class="kpi-turno-val kpi-freq-val">
-        <span>${o.freq.A!==null?o.freq.A:'—'}</span><span>${o.freq.B!==null?o.freq.B:'—'}</span><span>${o.freq.C!==null?o.freq.C:'—'}</span><span class="unit">digitação %</span>
+      ${fq ? `<div class="kpi-turno-val kpi-freq-val">
+        ${['A','B','C'].map(t=>`<span>${pctSpan(fq[t], tipF(t))}</span>`).join('')}<span class="unit">digitação %</span>
       </div>` : ''}
     </div>`;
 }
@@ -900,10 +912,7 @@ function renderChart(p, recs, el, lg){
 
 function renderAdherence(comp){
   const label = t => ({A:'A (07:00–15:20)',B:'B (15:21–23:30)',C:'C (23:31–07:19)'})[t];
-  const cell = p=>{
-    const c = dotColor(p);
-    return `<span class="dot" style="background:${c||'#fff'};"></span>${p===null?'—':p+'%'}`;
-  };
+  const cell = p=> `<b style="color:${pctColor(p)};">${p===null?'—':p+'%'}</b>`;
   let rows = '';
   ['A','B','C'].forEach(t=>{
     const c = comp[t], l = c.last;
@@ -929,7 +938,8 @@ function renderFooter(recs, comp){
       if(isNum(d)){ dTot++; if(isOutDelta(d,p)) dFora++; }
     });
   });
-  const tp = t => byT[t].length ? Math.round(byT[t].reduce((a,b)=>a+b,0)/byT[t].length*100)+'%' : '—';
+  const tpN = t => byT[t].length ? Math.round(byT[t].reduce((a,b)=>a+b,0)/byT[t].length*100) : null;
+  const tp = t => { const v=tpN(t); return `<span style="color:${pctColor(v)};">${v===null?'—':v+'%'}</span>`; };
   const win = ['A','B','C'].map(t=>comp[t].pctWin).filter(v=>v!==null);
   const adh = win.length ? Math.round(win.reduce((a,b)=>a+b,0)/win.length) : null;
   $('#status-footer').innerHTML = `
@@ -942,7 +952,7 @@ function renderFooter(recs, comp){
         <div><div class="t-lbl">TB</div><div class="t-val">${tp('B')}</div></div>
         <div><div class="t-lbl">TC</div><div class="t-val">${tp('C')}</div></div>
       </div></div>
-    <div class="sf-block"><div class="sf-label">Aderência de frequência</div><div class="sf-val">${adh===null?'—':adh+'%'}</div></div>`;
+    <div class="sf-block"><div class="sf-label">Aderência de frequência</div><div class="sf-val" style="color:${pctColor(adh)};">${adh===null?'—':adh+'%'}</div></div>`;
 }
 
 /* ---------- render: histórico ---------- */
