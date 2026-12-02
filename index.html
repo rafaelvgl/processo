@@ -344,6 +344,53 @@
   .del-btn:hover{color:var(--red);}
   .req{color:var(--red);}
   td.out{background:var(--red);color:#fff;font-weight:700;}
+
+  /* ===== FONTES MAIORES (leitura no celular) ===== */
+  .kpi-caption{font-size:12.5px;min-height:0;margin-bottom:4px;color:#3a3d3b;font-weight:700;line-height:1.25;}
+  .kpi-value{font-size:30px;}
+  .kpi-secondary{font-size:13px;}
+  .kpi-turno-lbl{font-size:12px;margin-top:8px;}
+  .kpi-turno-val{font-size:16px;}
+  .kpi-turno-val .unit{font-size:11px;}
+  .freq-dot{width:13px;height:13px;}
+  .band-title{font-size:14px;padding:8px 12px;}
+  .band-title small{font-size:11.5px;}
+  .resumo-toolbar h2{font-size:13.5px;}
+  .status-legend{font-size:12px;}
+  .period-sel{font-size:13px;} .period-sel select{font-size:14px;}
+  .chart-box h3{font-size:12.5px;}
+  .chart-legend{font-size:13px;}
+  .adh-table{font-size:14px;} .adh-table th{font-size:11.5px;}
+  .sf-label{font-size:11px;} .sf-val{font-size:20px;}
+  .sf-turnos .t-lbl{font-size:11px;} .sf-turnos .t-val{font-size:18px;}
+  .field label{font-size:12px;}
+  .num-field label{font-size:12.5px;} .num-field .spec{font-size:11px;}
+  .section-label{font-size:12.5px;}
+  .delta-info{font-size:14px;}
+  .panel .sub{font-size:13.5px;} .panel h2{font-size:18px;}
+  table{font-size:13.5px;} thead th{font-size:11px;}
+  .cfg-note{font-size:13px;}
+  .tab-btn{font-size:12.5px;}
+  .topbar-left small{font-size:12px;}
+  .topbar-left h1{font-size:14px;}
+  .btn-secondary{font-size:14px;}
+  @media (max-width:640px){
+    .kpi-value{font-size:34px;}
+    .kpi-caption{font-size:14px;}
+    .kpi-secondary{font-size:14px;}
+    .kpi-turno-lbl{font-size:13px;}
+    .kpi-turno-val{font-size:18px;}
+    .kpi-cell{padding:9px 10px 10px;}
+    .topbar-right{width:100%;}
+    .tabs{width:100%;}
+    .tab-btn{flex:1;font-size:12px;padding:10px 4px;letter-spacing:0;}
+    .adh-table th,.adh-table td{padding:7px 5px;}
+    .adh-table th{font-size:10px;}
+    .adh-table{font-size:13.5px;}
+    .topbar-left h1{font-size:14.5px;}
+    .band-title{font-size:15px;}
+    .status-legend{font-size:12.5px;}
+  }
 </style>
 </head>
 <body>
@@ -403,8 +450,8 @@ service cloud.firestore {
         <span><span class="legend-swatch" style="background:var(--red);"></span>fora da faixa</span>
         <span>TA / TB / TC = % dentro da faixa por turno</span>
         <span><i class="freq-dot" style="background:var(--green);margin:0 3px 0 0;"></i>frequência &gt;90%</span>
-        <span><i class="freq-dot" style="background:var(--accent);margin:0 3px 0 0;"></i>70–90%</span>
-        <span><i class="freq-dot" style="background:var(--red);margin:0 3px 0 0;"></i>&lt;70%</span>
+        <span><i class="freq-dot" style="background:var(--accent);margin:0 3px 0 0;"></i>60–90%</span>
+        <span><i class="freq-dot" style="background:var(--red);margin:0 3px 0 0;"></i>&lt;60%</span>
       </div>
       <div class="period-sel">Período:
         <select id="period-sel">
@@ -682,7 +729,7 @@ function shiftCompliance(turno, records, nowMs){
 function dotColor(p){
   if(p===null || p===undefined) return null;
   if(p>90) return 'var(--green)';
-  if(p>=70) return 'var(--accent)';
+  if(p>=60) return 'var(--accent)';
   return 'var(--red)';
 }
 
@@ -719,7 +766,7 @@ function kpiCard(o){
   const dot = (t)=>{
     const c = dotColor(o.freq ? o.freq[t] : null);
     if(!c) return `<span class="freq-dot" style="background:#fff;" title="Turno ${t}: ainda sem dados suficientes para avaliar a frequência"></span>`;
-    return `<span class="freq-dot" style="background:${c};" title="Turno ${t}: ${o.freq[t]}% das leituras esperadas (frequência de ${fmt(CFG.freqHours, CFG.freqHours%1===0?0:1)} h)"></span>`;
+    return `<span class="freq-dot" style="background:${c};" title="Turno ${t}: ${o.freq[t]}% de aderência à frequência (a cada ${fmt(CFG.freqHours, CFG.freqHours%1===0?0:1)} h)"></span>`;
   };
   const ta = o.ta || {A:null,B:null,C:null};
   return `
@@ -804,7 +851,7 @@ function renderChart(p, recs, el, lg){
     { key:p.banc, name:'Bancada (medido)', color:'#e8720c', shape:'sq' },
   ];
   if(!pts.length){ el.innerHTML = '<div class="no-data">Sem leituras no período selecionado.</div>'; lg.innerHTML=''; return; }
-  const W=720, H=250, L=44, R=14, T=14, B=34;
+  const W=Math.max(300, Math.round(el.clientWidth||720)), H=W<500?260:250, L=W<500?46:48, R=14, T=14, B=36, FS=W<500?13:12;
   let t0 = pts[0]._ts, t1 = pts[pts.length-1]._ts; if(t1===t0) t1 = t0 + 3600000;
   const all = [];
   series.forEach(s=> pts.forEach(r=>{ if(isNum(r[s.key])) all.push(r[s.key]); }));
@@ -817,12 +864,12 @@ function renderChart(p, recs, el, lg){
   for(let i=0;i<=5;i++){
     const v = lo + (hi-lo)*i/5, y = Y(v);
     svg += `<line x1="${L}" x2="${W-R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#d4d7d5" stroke-width="1"/>`;
-    svg += `<text x="${L-6}" y="${(y+3.5).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#6c716f">${fmt(v)}</text>`;
+    svg += `<text x="${L-6}" y="${(y+3.5).toFixed(1)}" text-anchor="end" font-size="${FS}" fill="#6c716f">${fmt(v)}</text>`;
   }
   svg += `<line x1="${L}" x2="${W-R}" y1="${Y(sp).toFixed(1)}" y2="${Y(sp).toFixed(1)}" stroke="#1f8a4c" stroke-width="1.5" stroke-dasharray="6 4"/>`;
-  svg += `<text x="${L+4}" y="${(Y(sp)-4).toFixed(1)}" text-anchor="start" font-size="10.5" fill="#1f8a4c" font-weight="700">SP ${fmt(sp)}</text>`;
-  svg += `<text x="${L}" y="${H-10}" font-size="10.5" fill="#6c716f">${fmtDT(t0)}</text>`;
-  svg += `<text x="${W-R}" y="${H-10}" text-anchor="end" font-size="10.5" fill="#6c716f">${fmtDT(t1)}</text>`;
+  svg += `<text x="${L+4}" y="${(Y(sp)-4).toFixed(1)}" text-anchor="start" font-size="${FS}" fill="#1f8a4c" font-weight="700">SP ${fmt(sp)}</text>`;
+  svg += `<text x="${L}" y="${H-10}" font-size="${FS}" fill="#6c716f">${fmtDT(t0)}</text>`;
+  svg += `<text x="${W-R}" y="${H-10}" text-anchor="end" font-size="${FS}" fill="#6c716f">${fmtDT(t1)}</text>`;
   series.forEach(s=>{
     const sp2 = pts.filter(r=>isNum(r[s.key]));
     if(sp2.length>1) svg += `<polyline fill="none" stroke="${s.color}" stroke-width="1.5" opacity=".7" points="${sp2.map(r=>X(r._ts).toFixed(1)+','+Y(r[s.key]).toFixed(1)).join(' ')}"/>`;
@@ -846,7 +893,7 @@ function renderAdherence(comp){
     const cur = l ? `Lab ${l.labCount}/${l.labQ}` + (l.instrQ>0 ? ` · Instr ${l.instrCount}/${l.instrQ}` : '') + (l.inProgress ? ' <small style="color:var(--muted)">(em andamento)</small>' : '') : '—';
     rows += `<tr><td><b>Turno ${label(t)}</b></td><td>${c.N}</td><td>${cell(c.pctWin)}</td><td>${cell(c.pctLab)}</td><td>${c.last && c.last.instrQ>0 ? cell(c.pctInstr) : '—'}</td><td>${cur}</td></tr>`;
   });
-  $('#adh-sub').textContent = `a cada ${fmt(CFG.freqHours, CFG.freqHours%1===0?0:1)} h · tolerância ${CFG.toleranceMin} min · verde >90% · amarelo 70–90% · vermelho <70%`;
+  $('#adh-sub').textContent = `a cada ${fmt(CFG.freqHours, CFG.freqHours%1===0?0:1)} h · tolerância ${CFG.toleranceMin} min · verde >90% · amarelo 60–90% · vermelho <60%`;
   $('#ph-adh').innerHTML = `
     <div class="table-wrap" style="max-height:none;margin-bottom:14px;"><table class="adh-table">
       <thead><tr><th>Turno</th><th>Comparativos esperados</th><th>Frequência cumprida</th><th>Cota laboratório</th><th>Cota instrumentação</th><th>Último turno</th></tr></thead>
@@ -1138,6 +1185,8 @@ async function init(){
   $('#cfg-save').addEventListener('click', onSaveConfig);
   $('#btn-seed-demo').addEventListener('click', seedDemo);
   $('#btn-clear-all').addEventListener('click', clearAll);
+  let rzT=null, lastW=window.innerWidth;
+  window.addEventListener('resize', ()=>{ clearTimeout(rzT); rzT=setTimeout(()=>{ if(window.innerWidth!==lastW){ lastW=window.innerWidth; if(currentTab==='resumo') renderResumo(); } }, 250); });
   renderTopbar();
   await loadConfig();
   renderResumo(); renderHistory();
