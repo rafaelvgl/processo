@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
-<title>Painel de Controles de Processo</title>
+<title>Controle de pH — Pré-caleado e Dosado</title>
 <style>
   :root{
     --page: #e9ebe9;
@@ -317,68 +317,49 @@
   .cfg-freq-input input{width:70px;padding:7px 8px;font-size:14px;border:1.5px solid var(--line-strong);border-radius:3px;min-height:36px;}
   .cfg-freq-input span{font-size:10.5px;color:var(--muted);}
 
-  /* ===== ASSISTENTE IA ===== */
-  .ai-layout{display:grid;grid-template-columns:1fr 280px;gap:12px;align-items:flex-start;}
-  @media (max-width:900px){.ai-layout{grid-template-columns:1fr;}}
-  .ai-chat-panel{background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;height:calc(100vh - 160px);min-height:420px;}
-  .ai-chat-scroll{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;}
-  .ai-msg{max-width:88%;padding:10px 13px;font-size:13.5px;line-height:1.5;border-radius:4px;white-space:pre-wrap;}
-  .ai-msg.user{align-self:flex-end;background:#1c1c1c;color:#fff;}
-  .ai-msg.assistant{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);color:var(--text);}
-  .ai-msg.assistant .ai-speak-btn{display:inline-block;margin-top:8px;background:none;border:1px solid var(--line-strong);color:var(--muted);font-size:10.5px;padding:4px 9px;border-radius:3px;cursor:pointer;}
-  .ai-msg.assistant .ai-speak-btn:hover{border-color:var(--accent);color:var(--accent);}
-  .ai-msg.system-note{align-self:center;color:var(--muted);font-size:11px;background:none;padding:4px;}
-  .ai-msg.error{align-self:flex-start;background:#fff0ef;border:1px solid var(--red);color:var(--red);}
-  .ai-typing{align-self:flex-start;color:var(--muted);font-size:12px;padding:4px 13px;}
-
-  .ai-suggest-row{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 10px;}
-  .ai-suggest-chip{background:var(--panel2);border:1px solid var(--line-strong);color:var(--text);font-size:11px;padding:6px 10px;border-radius:14px;cursor:pointer;}
-  .ai-suggest-chip:hover{border-color:var(--accent);color:var(--accent);}
-
-  .ai-input-row{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line);align-items:flex-end;}
-  .ai-input-row textarea{
-    flex:1;resize:none;border:1.5px solid var(--line-strong);border-radius:3px;padding:10px 11px;font-size:16px;
-    font-family:var(--sans);min-height:44px;max-height:120px;
-  }
-  .ai-input-row textarea:focus{outline:none;border-color:var(--accent);}
-  .ai-mic-btn, .ai-send-btn{
-    min-width:44px;min-height:44px;border-radius:3px;border:1.5px solid var(--line-strong);background:#fff;
-    font-size:17px;cursor:pointer;flex-shrink:0;
-  }
-  .ai-mic-btn.listening{background:var(--red);border-color:var(--red);color:#fff;animation:pulseMic 1.1s infinite;}
-  @keyframes pulseMic{0%,100%{opacity:1}50%{opacity:.55}}
-  .ai-mic-btn:disabled{opacity:.3;cursor:not-allowed;}
-  .ai-send-btn{background:var(--accent);border-color:var(--accent);color:#151515;font-weight:800;}
-  .ai-send-btn:disabled{opacity:.5;cursor:not-allowed;}
-
-  .ai-side-panel{background:var(--panel);border:1px solid var(--line);padding:12px;}
-  .ai-side-panel h3{font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin:0 0 8px;color:var(--muted);font-weight:800;}
-  .ai-side-panel .sub{font-size:10.5px;color:var(--muted);margin-bottom:10px;}
-  .kb-item{border:1px solid var(--line);background:var(--panel2);padding:8px 10px;margin-bottom:7px;font-size:11.5px;}
-  .kb-item .kb-title{font-weight:700;display:flex;justify-content:space-between;gap:6px;}
-  .kb-item .kb-tag{font-size:9px;color:var(--accent);text-transform:uppercase;font-weight:700;}
-  .kb-item .kb-body{color:var(--muted);margin-top:4px;line-height:1.4;max-height:60px;overflow:hidden;}
-  .kb-item .kb-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:11px;}
-  .kb-item .kb-del:hover{color:var(--red);}
-  .kb-form{display:flex;flex-direction:column;gap:7px;margin-top:10px;border-top:1px solid var(--line);padding-top:10px;}
-  .kb-form input, .kb-form select, .kb-form textarea{
-    border:1.5px solid var(--line-strong);border-radius:3px;padding:8px 9px;font-size:13px;font-family:var(--sans);
-  }
-  .kb-form textarea{min-height:70px;resize:vertical;}
+  /* ===== NOVO: pH pré-caleado ===== */
+  .ph-kpi-row .sp-card{background:#111214;color:#fff;border:1px solid #111214;cursor:default;}
+  .ph-kpi-row .sp-card:hover{background:#111214;}
+  .ph-kpi-row .sp-card .kpi-caption{color:#aab0ad;}
+  .ph-kpi-row .sp-card .kpi-value{color:#fff;}
+  .ph-kpi-row .sp-card .kpi-secondary{color:#c9cdd1;}
+  .chart-box{background:var(--panel);border:1px solid var(--line);padding:10px 12px;margin-bottom:14px;}
+  .chart-box h3{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:800;}
+  .chart-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:4px;}
+  .chart-legend span{display:inline-flex;align-items:center;gap:5px;}
+  .chart-box svg{width:100%;height:auto;display:block;}
+  .chart-box .chart-legend svg{width:12px;height:12px;display:inline-block;}
+  .adh-table{width:100%;border-collapse:collapse;font-size:12.5px;background:var(--panel);border:1px solid var(--line);margin-bottom:14px;}
+  .adh-table th{background:#1c1c1c;color:#fff;font-size:10px;text-transform:uppercase;letter-spacing:.04em;padding:8px;text-align:left;position:static;}
+  .adh-table td{padding:8px;border-bottom:1px solid var(--line);}
+  .adh-table .dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid #000;vertical-align:middle;margin-right:6px;}
+  .delta-info{background:var(--panel2);border:1px dashed var(--line-strong);padding:9px 11px;font-size:12px;color:var(--muted);margin-top:12px;}
+  .delta-info b{color:var(--text);}
+  .delta-info .bad{color:var(--red);font-weight:800;}
+  .period-sel{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);}
+  .period-sel select{padding:6px 8px;font-size:12px;border:1.5px solid var(--line-strong);border-radius:3px;background:#fff;}
+  .cfg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;}
+  .cfg-note{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.45;}
+  .del-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;min-width:32px;min-height:32px;}
+  .del-btn:hover{color:var(--red);}
+  .req{color:var(--red);}
+  td.out{background:var(--red);color:#fff;font-weight:700;}
 </style>
 </head>
 <body>
 
+
+
 <div id="setup-banner" class="hidden">
   <div class="setup-box">
     <h1>⚙️ Configuração necessária</h1>
-    <p>Este painel roda como um site independente e precisa de duas credenciais preenchidas diretamente no arquivo HTML antes do primeiro uso. Abra o arquivo em um editor de texto e procure pelo bloco <code>CONFIGURAÇÃO — PREENCHER ANTES DE USAR</code> perto do início da tag <code>&lt;script&gt;</code>.</p>
+    <p>Este painel precisa de um arquivo <code>config.js</code>, na <b>mesma pasta</b> deste HTML, com as credenciais do Firebase (banco de dados).</p>
     <div id="setup-issues"></div>
-    <h2>1. Firebase (banco de dados)</h2>
     <ol>
-      <li>Acesse <a href="https://console.firebase.google.com" target="_blank">console.firebase.google.com</a> e crie um projeto novo (gratuito).</li>
-      <li>No projeto, vá em <b>Build → Firestore Database</b> e clique em "Criar banco de dados" (modo produção).</li>
-      <li>Em <b>Regras</b>, cole exatamente:
+      <li>Copie o arquivo <code>config.example.js</code> e renomeie a cópia para <code>config.js</code> (mesma pasta do HTML).</li>
+      <li>Acesse <a href="https://console.firebase.google.com" target="_blank">console.firebase.google.com</a> → seu projeto → <b>Configurações do projeto → Geral → Seus apps → Web</b> e copie o objeto <code>firebaseConfig</code>.</li>
+      <li>Cole os valores dentro do <code>config.js</code> e recarregue esta página.</li>
+      <li>No Firebase, em <b>Build → Firestore Database → Regras</b>, mantenha liberado o acesso às coleções <code>records</code> e <code>app_config</code>:
         <pre>rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -386,18 +367,9 @@ service cloud.firestore {
     match /app_config/{doc=**} { allow read, write: if true; }
   }
 }</pre>
-        <span class="warn">⚠️ Essas regras deixam os dados abertos para quem tiver o link do site — adequado para uso interno controlado, não para exposição pública.</span>
+        <span class="warn">⚠️ Essas regras deixam os dados abertos a quem tiver o link do site — adequado só para uso interno.</span>
       </li>
-      <li>Vá em <b>Configurações do projeto → Geral → Seus apps → Adicionar app (Web)</b> e copie o objeto <code>firebaseConfig</code> gerado.</li>
-      <li>Cole os valores no bloco <code>FIREBASE_CONFIG</code> no arquivo HTML.</li>
     </ol>
-    <h2>2. Chave da API da Anthropic (Assistente de IA / OCR por foto)</h2>
-    <ol>
-      <li>Acesse <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> → API Keys → criar chave.</li>
-      <li>Cole no bloco <code>ANTHROPIC_API_KEY</code> no arquivo HTML.</li>
-      <li class="warn">⚠️ Essa chave fica visível a qualquer pessoa que abrir o código-fonte do site. Use uma chave dedicada a este uso e monitore o consumo no console da Anthropic.</li>
-    </ol>
-    <p>Depois de preencher os dois blocos, salve o arquivo e recarregue esta página.</p>
   </div>
 </div>
 
@@ -405,2277 +377,771 @@ service cloud.firestore {
 <header>
   <div class="topbar">
     <div class="topbar-left">
-      <div class="logo-badge">RDN · Processo</div>
+      <div class="logo-badge">Processo</div>
       <div>
-        <h1>Painel de Controles de Processo</h1>
+        <h1>Controle de pH — Pré-caleado e Dosado</h1>
         <small id="sub-status">Carregando dados...</small>
       </div>
     </div>
-    <div class="topbar-mid" id="topbar-mid">Módulo Ativo: <b>—</b></div>
     <div class="topbar-right">
       <div class="tabs">
         <button class="tab-btn active" data-tab="resumo">Monitoramento</button>
-        <button class="tab-btn" data-tab="ph">Controle de pHs</button>
-        <button class="tab-btn" data-tab="limpeza">Limpezas</button>
-        <button class="tab-btn" data-tab="controles">Controles</button>
+        <button class="tab-btn" data-tab="lancar">Lançar pH</button>
         <button class="tab-btn" data-tab="config">Configurações</button>
-        <button class="tab-btn" data-tab="ai">Assistente IA</button>
       </div>
     </div>
   </div>
 </header>
 
 <main>
-  <!-- ================= RESUMO / MONITORAMENTO ================= -->
+  <!-- ================= MONITORAMENTO ================= -->
   <section id="tab-resumo">
     <div class="resumo-toolbar">
-      <h2>Visão geral — setores da usina</h2>
+      <h2>Comparativo: peagâmetro de bancada × peagâmetro de processo</h2>
       <div class="status-legend">
-        <span><span class="legend-swatch" style="background:#fff;"></span>dentro do padrão</span>
-        <span><span class="legend-swatch" style="background:var(--red);"></span>fora do padrão</span>
-        <span>TA / TB / TC = aderência por turno</span>
+        <span><span class="legend-swatch" style="background:#fff;"></span>dentro da faixa</span>
+        <span><span class="legend-swatch" style="background:var(--red);"></span>fora da faixa</span>
+        <span>TA / TB / TC = % dentro da faixa por turno</span>
       </div>
-      <div class="demo-toolbar">
-        <button class="btn-secondary" id="btn-seed-demo" style="min-height:34px;padding:7px 12px;font-size:11px;">Carregar dados de exemplo</button>
-        <button class="btn-secondary" id="btn-clear-all" style="min-height:34px;padding:7px 12px;font-size:11px;">Limpar todos os dados</button>
+      <div class="period-sel">Período:
+        <select id="period-sel">
+          <option value="1">últimas 24 h</option>
+          <option value="3" selected>3 dias</option>
+          <option value="7">7 dias</option>
+          <option value="30">30 dias</option>
+        </select>
       </div>
     </div>
-
-    <div class="band-title">Análises de Processo <small>pH, Brix, parâmetros de qualidade, tempos e perdas</small></div>
-    <div id="sector-grid-analise" class="sector-grid"></div>
-
-    <div class="band-title" style="margin-top:14px;">Controles de Processo <small>cristalização, sementes, limpezas, checklists de partida/liquidação</small></div>
-    <div id="sector-grid-controle" class="sector-grid"></div>
-
+    <div id="pt-pre"></div>
+    <div id="pt-dos"></div>
+    <div class="band-title">Aderência de digitação por turno <small id="adh-sub"></small></div>
+    <div id="ph-adh"></div>
     <div id="status-footer" class="status-footer"></div>
   </section>
 
-  <!-- ================= pH DEDICADO ================= -->
-  <section id="tab-ph" class="hidden">
-    <div class="resumo-toolbar">
-      <h2>Controle de pHs — Dosado · Clarificado · Xarope</h2>
-    </div>
-    <div id="ph-kpis" class="ph-kpi-row"></div>
-    <div id="ph-history"></div>
-    <div class="panel" style="margin-top:14px;">
-      <h2>Registrar nova leitura</h2>
-      <div class="sub">Lança um novo ponto no Acompanhamento de pH do Processo (usado também no cálculo dos deltas acima).</div>
+  <!-- ================= LANÇAR ================= -->
+  <section id="tab-lancar" class="hidden">
+    <div class="panel">
+      <h2>Registrar comparativo de pH</h2>
+      <div class="sub">Informe o pH indicado pelo peagâmetro de processo no momento da coleta e o pH medido na bancada. A hora de inclusão é registrada automaticamente.</div>
       <div id="ph-form-body"></div>
     </div>
-  </section>
-
-  <!-- ================= LIMPEZAS DEDICADO ================= -->
-  <section id="tab-limpeza" class="hidden">
-    <div class="resumo-toolbar">
-      <h2>Controle de Limpezas</h2>
-    </div>
-    <div class="ctrl-layout">
-      <nav class="ctrl-nav" id="limpeza-nav"></nav>
-      <div id="limpeza-panel"></div>
-    </div>
-  </section>
-
-  <!-- ================= CONTROLES ================= -->
-  <section id="tab-controles" class="hidden">
-    <div class="ctrl-layout">
-      <nav class="ctrl-nav" id="ctrl-nav"></nav>
-      <div id="ctrl-panel"></div>
+    <div class="panel" style="margin-top:14px;padding-bottom:16px;">
+      <h2>Últimos lançamentos</h2>
+      <div class="sub">Os 40 registros mais recentes. Em vermelho: fora da faixa ou Δ acima do máximo.</div>
+      <div id="ph-history"></div>
     </div>
   </section>
 
   <!-- ================= CONFIGURAÇÕES ================= -->
   <section id="tab-config" class="hidden">
-    <div class="resumo-toolbar">
-      <h2>Configurações — indicadores e controles monitorados</h2>
-      <div class="demo-toolbar">
-        <button class="btn-secondary" id="btn-config-all">Marcar todos</button>
-        <button class="btn-secondary" id="btn-config-none">Desmarcar todos</button>
+    <div class="panel" style="padding-bottom:16px;">
+      <h2>Configurações do controle de pH</h2>
+      <div class="sub">Os valores abaixo valem para todos os usuários do painel.</div>
+      <div class="section-label">Caldo pré-caleado</div>
+      <div class="cfg-grid">
+        <div class="field"><label>Setpoint (SP)</label><input type="text" inputmode="decimal" id="cfg-sp-pre"></div>
+        <div class="field"><label>Tolerância ± (faixa de controle)</label><input type="text" inputmode="decimal" id="cfg-tol-pre"></div>
+        <div class="field"><label>Δ máximo bancada × processo</label><input type="text" inputmode="decimal" id="cfg-dmax-pre"></div>
+      </div>
+      <div class="cfg-note" id="cfg-range-pre"></div>
+      <div class="section-label" style="margin-top:20px;">Caldo dosado</div>
+      <div class="cfg-grid">
+        <div class="field"><label>Setpoint (SP)</label><input type="text" inputmode="decimal" id="cfg-sp-dos"></div>
+        <div class="field"><label>Tolerância ± (faixa de controle)</label><input type="text" inputmode="decimal" id="cfg-tol-dos"></div>
+        <div class="field"><label>Δ máximo bancada × processo</label><input type="text" inputmode="decimal" id="cfg-dmax-dos"></div>
+      </div>
+      <div class="cfg-note" id="cfg-range-dos"></div>
+      <div class="section-label" style="margin-top:20px;">Frequência de controle</div>
+      <div class="cfg-grid">
+        <div class="field"><label>Frequência (horas)</label><input type="text" inputmode="decimal" id="cfg-freq"></div>
+        <div class="field"><label>Análises do laboratório por turno</label><input type="text" inputmode="numeric" id="cfg-lab"></div>
+        <div class="field"><label>Tolerância de horário (minutos)</label><input type="text" inputmode="numeric" id="cfg-tolmin"></div>
+      </div>
+      <div class="delta-info" id="cfg-slots-info"></div>
+      <div class="btn-row">
+        <button class="btn-primary" id="cfg-save">Salvar configurações</button>
+        <span class="save-msg" id="cfg-msg">✓ Salvo</span>
       </div>
     </div>
-    <div class="panel" style="padding:10px 14px;">
-      <div class="sub" style="margin-bottom:12px;">
-        Desmarque um controle para tirá-lo do Monitoramento (ele continua disponível para lançamento de dados nas abas Controles / pH / Limpezas).
-        Para controles numéricos, também é possível escolher indicador por indicador.
-      </div>
-      <div id="config-list"></div>
-    </div>
-  </section>
-
-  <!-- ================= ASSISTENTE IA ================= -->
-  <section id="tab-ai" class="hidden">
-    <div class="resumo-toolbar">
-      <h2>Assistente de processo (Claude)</h2>
-      <div class="status-legend">Analisa os dados atuais do painel e a base de conhecimento cadastrada</div>
-    </div>
-    <div class="ai-layout">
-      <div class="ai-chat-panel">
-        <div class="ai-chat-scroll" id="ai-chat-scroll"></div>
-        <div class="ai-suggest-row" id="ai-suggest-row"></div>
-        <div class="ai-input-row">
-          <button class="ai-mic-btn" id="ai-mic-btn" title="Falar pergunta">🎤</button>
-          <textarea id="ai-input" placeholder="Pergunte sobre o processo, peça um resumo do turno, ou um plano de ação para um desvio…" rows="1"></textarea>
-          <button class="ai-send-btn" id="ai-send-btn">Enviar</button>
-        </div>
-      </div>
-      <div class="ai-side-panel">
-        <h3>Base de Conhecimento</h3>
-        <div class="sub">Planos de ação por tipo de desvio. O assistente consulta isso antes de responder.</div>
-        <div id="kb-list"></div>
-        <div class="kb-form">
-          <input type="text" id="kb-title" placeholder="Título (ex: pH clarificado alto)">
-          <select id="kb-ctrl"></select>
-          <textarea id="kb-content" placeholder="Plano de ação / instruções para este desvio…"></textarea>
-          <button class="btn-secondary" id="kb-add-btn">Adicionar à base</button>
-        </div>
+    <div class="panel" style="margin-top:14px;padding-bottom:16px;">
+      <h2>Dados de teste</h2>
+      <div class="sub">Carregue dados fictícios dos últimos 7 dias para testar o painel, ou apague todos os lançamentos.</div>
+      <div class="btn-row" style="margin-top:0;">
+        <button class="btn-secondary" id="btn-seed-demo">Carregar dados de exemplo</button>
+        <button class="btn-secondary" id="btn-clear-all">Apagar todos os lançamentos</button>
       </div>
     </div>
   </section>
 
-  <footer class="page-foot">Painel de operação — dados armazenados em Firebase, compartilhados entre todos os operadores que acessam este site.</footer>
+  <footer class="page-foot">Dados armazenados no Firebase e compartilhados em tempo real entre todos que acessam este site.</footer>
 </main>
+</div>
 
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
 <script>
 /* =========================================================================
-   CONFIGURAÇÃO — PREENCHER ANTES DE USAR
-   Veja instruções completas na tela de setup que aparece se algo faltar.
+   Credenciais do Firebase vêm de config.js (fora do Git).
+   SDK "compat" em script comum: funciona abrindo o arquivo direto (file://).
    ========================================================================= */
-
-// 1) Cole aqui o objeto gerado pelo Firebase (Configurações do projeto → Seus apps → Web)
-const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyAWQPyaC4yfLGHzgokbzGjs8yRaWmxAFH0",
-  authDomain: "processo-80456.firebaseapp.com",
-  projectId: "processo-80456",
-  storageBucket: "processo-80456.firebasestorage.app",
-  messagingSenderId: "989410151771",
-  appId: "1:989410151771:web:841c1431a8c5d1c6335e7e",
-};
-
-// 2) Cole aqui sua chave de API da Anthropic (console.anthropic.com → API Keys)
-//    ATENÇÃO: fica visível no código-fonte do site para quem tiver o link.
-const ANTHROPIC_API_KEY = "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";
-
-/* ========================================================================= */
-/* Nota técnica: usamos o SDK "compat" do Firebase (script comum, sem import
-   de ES Modules) de propósito — módulos ES bloqueiam por CORS quando o
-   arquivo é aberto direto via file:// (duplo clique). Assim funciona tanto
-   local quanto hospedado. */
-
-const CONFIG_OK = FIREBASE_CONFIG.apiKey !== 'SUA_API_KEY_AQUI' && FIREBASE_CONFIG.projectId !== 'SEU_PROJETO';
-const AI_KEY_OK = ANTHROPIC_API_KEY && ANTHROPIC_API_KEY.indexOf('COLE_SUA_CHAVE') === -1;
-
-function anthropicHeaders(){
-  return {
-    'Content-Type': 'application/json',
-    'x-api-key': ANTHROPIC_API_KEY,
-    'anthropic-version': '2023-06-01',
-    'anthropic-dangerous-direct-browser-access': 'true',
-  };
-}
+const CONFIG_OK = typeof FIREBASE_CONFIG !== 'undefined' && FIREBASE_CONFIG.apiKey !== 'SUA_API_KEY_AQUI' && FIREBASE_CONFIG.projectId !== 'SEU_PROJETO';
 
 let db = null;
 if(CONFIG_OK){
-  try{
-    firebase.initializeApp(FIREBASE_CONFIG);
-    db = firebase.firestore();
-  }catch(e){
-    console.error('Erro ao iniciar Firebase', e);
-  }
+  try{ firebase.initializeApp(FIREBASE_CONFIG); db = firebase.firestore(); }
+  catch(e){ console.error('Erro ao iniciar Firebase', e); }
 }
 
-async function fsGet(collectionName, docId){
-  if(!db) return null;
-  try{
-    const snap = await db.collection(collectionName).doc(docId).get();
-    return snap.exists ? snap.data() : null;
-  }catch(e){
-    console.error('Firestore get error', collectionName, docId, e);
-    return null;
-  }
-}
-async function fsSet(collectionName, docId, dataObj){
-  if(!db) return false;
-  try{
-    await db.collection(collectionName).doc(docId).set(dataObj);
-    return true;
-  }catch(e){
-    console.error('Firestore set error', collectionName, docId, e);
-    return false;
-  }
-}
+const REC_COL = 'records', REC_DOC = 'ph_comparativo';
+const CFG_COL = 'app_config', CFG_DOC = 'ph_comparativo';
 
-/* =========================================================================
-   CONFIGURAÇÃO DOS CONTROLES
-   category: 'numeric' | 'checklist' | 'log' | 'boletim'
-   ========================================================================= */
-const CONTROLS = [
-  {
-    id:'ph', name:'Acompanhamento de pH do Processo', group:'Tratamento de Caldo', category:'numeric',
-    fields:[
-      {key:'ph_secundario_lab', label:'pH Secundário — Laboratório', section:'Caldo Secundário', specMin:7.00, specMax:7.60},
-      {key:'ph_secundario_superv', label:'pH Secundário — Supervisório', section:'Caldo Secundário', specMin:7.00, specMax:7.60},
-      {key:'ph_dosado_lab', label:'pH Dosado — Laboratório', section:'Caldo Dosado', specMin:7.00, specMax:7.60},
-      {key:'ph_dosado_superv', label:'pH Dosado — Supervisório', section:'Caldo Dosado', specMin:7.00, specMax:7.60},
-      {key:'ph_clarificado', label:'pH Clarificado', specMin:6.80, specMax:7.20},
-      {key:'ph_xarope', label:'pH Xarope', specMin:6.00, specMax:6.20},
-      {key:'brix_xarope', label:'Brix Xarope', unit:'%', specMin:55, specMax:68},
-    ]
-  },
-  {
-    id:'residual_sprays', name:'Boletim de Brix — Residuárias e Sprays', group:'Tratamento de Caldo', category:'boletim',
-    note:'Leituras a cada 4h (00h/04h/08h/12h/16h/20h). Limite: sprays ≤ 0,20 · residuárias ≤ 0,30 (conforme boletim original).',
-    amostras:[
-      {key:'spray_entrada', label:'Spray Entrada', specMax:0.20},
-      {key:'spray_saida', label:'Spray Saída', specMax:0.20},
-      {key:'evaporacao_saida', label:'Evaporação Saída', specMax:0.20},
-      {key:'residual_filtro', label:'Residual Filtro', specMax:0.30},
-      {key:'residual_fabrica_evap', label:'Residual Fábrica/Evap', specMax:0.30},
-    ]
-  },
-  {
-    id:'param_tratcaldo', name:'Parâmetros de Processo — Tratamento de Caldo', group:'Tratamento de Caldo', category:'numeric',
-    fields:[
-      {key:'dif_ph_cal_clar', label:'Dif. pH Caleado/Clarificado', specMax:0.30},
-      {key:'dif_ph_clar_xarope', label:'Dif. pH Clarificado/Xarope', specMax:0.50},
-      {key:'ph_caldo_clar', label:'pH Caldo Clarificado', specMin:6.80, specMax:7.20},
-      {key:'ph_xarope2', label:'pH Xarope', specMin:6.00, specMax:6.20},
-      {key:'baume_leite_cal', label:'Grau Baumé Leite de Cal', unit:'°Bé', specMin:6.0, specMax:8.0},
-      {key:'cor_bruta_clar', label:'Cor Bruta Caldo Clarificado', unit:'UI', specMax:9000},
-      {key:'pol_torta_prensa', label:'Pol Torta Filtro Prensa', unit:'%', specMax:1},
-      {key:'pol_torta_rotativo', label:'Pol Torta Filtro Rotativo', unit:'%', specMax:0.9},
-      {key:'temp_caldo_decantador', label:'Temp. Caldo p/ Decantador', unit:'°C', specMin:102, specMax:105},
-      {key:'temp_ultima_caixa', label:'Temp. Última Caixa Evaporação', unit:'°C', specMin:63, specMax:68},
-      {key:'temp_dessuper', label:'Temperatura Dessuper', unit:'°C', specMin:126, specMax:129},
-      {key:'ph_agua_spray', label:'pH Água Spray da Fábrica', specMin:7.5, specMax:8.0},
-      {key:'press_vapor_escape', label:'Pressão Vapor Escape', unit:'kgf/cm²', specMin:1.15, specMax:1.45},
-      {key:'press_vapor_v1', label:'Pressão Vapor V1', unit:'kgf/cm²', specMin:0.78, specMax:0.85},
-      {key:'press_vapor_v2', label:'Pressão Vapor V2', unit:'kgf/cm²', specMin:0.38, specMax:0.48},
-    ]
-  },
-  {
-    id:'cristalizacao', name:'Controle de Cristalização', group:'Fábrica de Açúcar', category:'numeric',
-    textFields:[{key:'produtos', label:'Produtos Utilizados'}],
-    fields:[
-      {key:'pureza_desejada', label:'Pureza Desejada Cristalização', unit:'%'},
-      {key:'xarope_nivel', label:'Xarope / Nível no Cozedor', unit:'%'},
-      {key:'mel_pobre_a', label:'Mel Pobre A / Nível Cozedor', unit:'%'},
-      {key:'mel_rico_a', label:'Mel Rico A / Nível Cozedor', unit:'%'},
-      {key:'magma_nivel', label:'Magma / Nível no Cozedor', unit:'%'},
-      {key:'qtd_semente', label:'Quantidade de Semente', unit:'L'},
-      {key:'brix_injecao', label:'Brix de Injeção de Semente', unit:'%'},
-      {key:'tempo_formacao', label:'Tempo de Formação de Cristais', unit:'min'},
-      {key:'tempo_lavagem', label:'Tempo de Lavagem de Cristais', unit:'min'},
-    ]
-  },
-  {
-    id:'param_fabrica', name:'Parâmetros de Processo — Fábrica de Açúcar', group:'Fábrica de Açúcar', category:'numeric',
-    fields:[
-      {key:'brix_pe', label:'Brix do Pé', section:'Semente', unit:'%', specMin:81, specMax:84},
-      {key:'pureza_pe', label:'Pureza do Pé p/ Semear', section:'Semente', unit:'%', specMin:76, specMax:85},
-      {key:'qtd_semente2', label:'Quantidade de Semente', section:'Semente', unit:'L', specMin:1.5, specMax:3.0},
-      {key:'corte_massab', label:'Nº de Corte Massa B', section:'Massa B', specMin:4, specMax:10},
-      {key:'brix_massab', label:'Brix da Massa B', section:'Massa B', unit:'%', specMin:93, specMax:95},
-      {key:'pureza_massab', label:'Pureza da Massa B', section:'Massa B', unit:'%', specMin:66, specMax:74},
-      {key:'brix_magma', label:'Brix do Magma', section:'Magma', unit:'%', specMin:88, specMax:92},
-      {key:'pureza_magma', label:'Pureza do Magma', section:'Magma', unit:'%', specMin:86, specMax:90},
-      {key:'lavagem_pe_magma', label:'Lavagem Pé de Magma', section:'Magma', unit:'min', specMin:5, specMax:10},
-      {key:'brix_massaa', label:'Brix da Massa A', section:'Massa A', unit:'%', specMin:92, specMax:95},
-      {key:'pureza_massaa', label:'Pureza da Massa A', section:'Massa A', unit:'%', specMin:82, specMax:86},
-      {key:'pressao_cristalizacao', label:'Pressão na Cristalização', section:'Massa A', unit:'"', specMin:23, specMax:25},
-      {key:'limpeza_agua_cozedores', label:'Limpeza c/ Água dos Cozedores', section:'Cozedores', unit:'min', specMin:15, specMax:20},
-      {key:'temp_diluicoes', label:'Temperatura das Diluições', section:'Cozedores', unit:'°C', specMin:70, specMax:80},
-      {key:'brix_mel_pobre_dil', label:'Brix Mel Pobre A Diluído', section:'Cozedores', unit:'%', specMin:65, specMax:70},
-      {key:'brix_magma_dil', label:'Brix do Magma Diluído', section:'Cozedores', unit:'%', specMin:55, specMax:60},
-      {key:'temp_cozedor1', label:'Temperatura Cozedor 1', section:'Cozedores', unit:'°C', specMin:63, specMax:68},
-      {key:'temp_cozedor2', label:'Temperatura Cozedor 2', section:'Cozedores', unit:'°C', specMin:63, specMax:68},
-      {key:'temp_cozedor3', label:'Temperatura Cozedor 3', section:'Cozedores', unit:'°C', specMin:63, specMax:68},
-      {key:'temp_agua_centrifugas', label:'Temp. Água p/ Centrífugas', section:'Centrífugas', unit:'°C', specMin:80},
-      {key:'tempo_lavagem_centrifugas', label:'Tempo Lavagem Água Centrífugas', section:'Centrífugas', unit:'s', specMax:5},
-      {key:'brix_agua_lavador', label:'Brix Água Lavador de Pó', section:'Centrífugas', unit:'%', specMin:8, specMax:10},
-      {key:'cor_acucar', label:'Cor do Açúcar', section:'Centrífugas', unit:'UI', specMax:1200},
-      {key:'ph_spray', label:'pH Spray', section:'Centrífugas', specMin:7.50, specMax:8.00},
-    ],
-    refNotes:['Semente: proporção açúcar:álcool 1:2','Tempo de preparo de semente: acima de 8h','Tempo Massa A: 1h20 a 3h','Lavagem pé da semente: sim','Limpeza filtro água centrífugas: nas paradas por chuva','Avaliação bicos de lavagem: diário','Limpeza telas centrífugas (descontínuas/contínuas): 1x por turno']
-  },
-  {
-    id:'cozimento_producao', name:'Produção de Cozimento', group:'Fábrica de Açúcar', category:'numeric',
-    textFields:[{key:'num_cozedor', label:'Número do Cozedor'},{key:'tipo_massa', label:'Massa (A/B)'}],
-    fields:[
-      {key:'nivel_arriou', label:'Nível que Arriou', unit:'%'},
-      {key:'qtd_massa', label:'Quantidade de Massa', unit:'sc'},
-      {key:'sacas_vacuo', label:'Sacas por Vácuo', unit:'sc'},
-      {key:'nivel_cristal_ant', label:'Nível Cristalizador Anterior', unit:'%'},
-      {key:'nivel_cristal_atual', label:'Nível Cristalizador Atual', unit:'%'},
-      {key:'dif_cristalizador', label:'Diferença Cristalizador', unit:'sc'},
-      {key:'producao_total', label:'Produção Total', unit:'sc'},
-    ]
-  },
-  {
-    id:'centrifugas_desc', name:'Tempos das Centrífugas Descontínuas', group:'Fábrica de Açúcar', category:'numeric',
-    fields:[
-      {key:'mac1500_1_centr', label:'MAC1500-1 Centrifugação', section:'Massa A', unit:'s'},
-      {key:'mac1500_1_agua', label:'MAC1500-1 Água', section:'Massa A', unit:'s'},
-      {key:'mac1500_1_sep', label:'MAC1500-1 Sep. Mel', section:'Massa A', unit:'s'},
-      {key:'mac1500_2_centr', label:'MAC1500-2 Centrifugação', section:'Massa A', unit:'s'},
-      {key:'mac1500_2_agua', label:'MAC1500-2 Água', section:'Massa A', unit:'s'},
-      {key:'mac1500_2_sep', label:'MAC1500-2 Sep. Mel', section:'Massa A', unit:'s'},
-      {key:'mac1800_master_centr', label:'MAC1800 Master Centrifugação', section:'Massa A', unit:'s'},
-      {key:'mac1800_master_agua', label:'MAC1800 Master Água', section:'Massa A', unit:'s'},
-      {key:'mac1800_master_sep', label:'MAC1800 Master Sep. Mel', section:'Massa A', unit:'s'},
-      {key:'mac1800_premium_centr', label:'MAC1800 Premium Centrifugação', section:'Massa A', unit:'s'},
-      {key:'mac1800_premium_agua', label:'MAC1800 Premium Água', section:'Massa A', unit:'s'},
-      {key:'mac1800_premium_sep', label:'MAC1800 Premium Sep. Mel', section:'Massa A', unit:'s'},
-      {key:'konti14e_pct', label:'KONTI 14E (tela)', section:'Massa B / Diversos', unit:'%'},
-      {key:'konti12_pct', label:'KONTI 12 (tela)', section:'Massa B / Diversos', unit:'%'},
-      {key:'mel_dest', label:'Mel p/ Destilaria', section:'Massa B / Diversos', unit:'m³/h'},
-    ]
-  },
-  {
-    id:'semente_producao', name:'Controle de Produção de Semente', group:'Semente', category:'numeric',
-    textFields:[{key:'compartimento', label:'Nº Compartimento com Esferas'},{key:'tipo_alcool', label:'Álcool Anidro/Hidratado'}],
-    fields:[
-      {key:'qtd_alcool', label:'Quantidade de Álcool', unit:'L'},
-      {key:'qtd_acucar', label:'Quantidade de Açúcar', unit:'kg'},
-    ]
-  },
-  {
-    id:'semente_consumo', name:'Controle de Consumo de Semente', group:'Semente', category:'numeric',
-    textFields:[{key:'compartimento_h', label:'Nº Compartimento Homogeneização'},{key:'obs_qualidade', label:'Observação sobre Qualidade'}],
-    fields:[
-      {key:'volume_retirado', label:'Volume Retirado', unit:'L'},
-    ]
-  },
-  {
-    id:'perdas_fermento', name:'Controle de Perdas nas Centrífugas de Fermento', group:'Fermentação', category:'numeric',
-    note:'Não havia planilha-modelo correspondente no arquivo original — campo genérico criado para este controle; ajuste os campos conforme a necessidade real da área.',
-    fields:[
-      {key:'perda_fermento', label:'Perda de Fermento', unit:'%'},
-      {key:'volume_processado', label:'Volume Processado', unit:'L'},
-    ]
-  },
-  {
-    id:'limpeza_cozedores', name:'Controle de Limpeza dos Cozedores', group:'Limpeza', category:'log',
-    items:['Cozedor 1','Cozedor 2','Cozedor 3']
-  },
-  {
-    id:'limpeza_centrifugas', name:'Controle de Limpeza das Centrífugas Contínuas (KONT)', group:'Limpeza', category:'log',
-    items:['KONT 12','KONT 14E']
-  },
-  {
-    id:'mapa_perdas', name:'Check List — Mapa de Perdas Indeterminadas', group:'Checklists', category:'checklist',
-    options:['Aderente','Parcial Aderente','Não Aderente'], scoreMap:{'Aderente':1,'Parcial Aderente':0.5,'Não Aderente':0},
-    items:[
-      ['Balança de Cana','Verificar a calibração das balanças de cana'],
-      ['Balança de Cana','Comparar os pesos das balanças de RDN com logística'],
-      ['Pesagem Torta Filtro','Verificar como está o acompanhamento de pesagem de torta'],
-      ['Processo de Açúcar','Verificar volumes e medidas de processo'],
-      ['Processo de Etanol','Verificar volumes e medidas de processo'],
-      ['Controle de Est. Físico x Contábil','Açúcar e etanol'],
-      ['Laboratório','Impureza mineral e vegetal'],
-      ['Laboratório','Situação da coroa da sonda'],
-      ['Laboratório','Índice de preparo Forrageira'],
-      ['Laboratório','Aferição da pressão hidráulica'],
-      ['Laboratório','Comparativo do desvio da pol e AR — método via NIRS e convencional'],
-      ['Pátio de Cana','Avaliação da queda de toletes de cana no chão do pátio / hilo'],
-      ['Recepção de Cana','Sobra de cana no interior das julietas'],
-      ['Moenda','Limpeza dos ternos da moenda'],
-      ['Moenda','Vazamento em equipamentos/tubulações/conexões'],
-      ['Trat. Caldo','Diferença de pH entre o caldo caleado e clarificado'],
-      ['Trat. Caldo','Tempo de retenção dos decantadores'],
-      ['Trat. Caldo','Nível de lodo nos decantadores'],
-      ['Trat. Caldo','Temperatura de aquecimento do caldo'],
-      ['Trat. Caldo','Vazamento em equipamentos/tubulações/conexões'],
-      ['Evaporação','Diferença de pH entre o caldo clarificado e xarope'],
-      ['Evaporação','Temperatura da calandra dos prés-evaporadores'],
-      ['Evaporação','Temperatura do corpo do último efeito'],
-      ['Evaporação','Qualidade da limpeza dos tubos da evaporação'],
-      ['Evaporação','Diagrama de ocupação das caixas (queda de pH por efeito)'],
-      ['Evaporação','Utilização de água nos prés-evaporadores'],
-      ['Evaporação','Vazamento em equipamentos/tubulações/conexões'],
-      ['Fábrica de Açúcar','Temperatura do corpo dos cozedores'],
-      ['Fábrica de Açúcar','Limpeza e vedações das esteiras e elevadores de açúcar'],
-      ['Fábrica de Açúcar','Substituição da água do lavador de pó (frequência)'],
-      ['Fábrica de Açúcar','Vazamento em equipamentos/tubulações/conexões'],
-      ['Fermentação','Assepsia nas linhas de mel e mosto'],
-      ['Fermentação','Temperatura das dornas'],
-      ['Fermentação','Vazamento em equipamentos/tubulações/conexões'],
-      ['Destilaria','Degasagem de etanol nos condensadores'],
-      ['Destilaria','Vazamento em equipamentos/tubulações/conexões'],
-    ]
-  },
-  {
-    id:'check_partida', name:'Check List — Partida de Processo', group:'Checklists', category:'checklist',
-    options:['Sim','Não','N.A.'], scoreMap:{'Sim':1,'Não':0,'N.A.':null},
-    items:[
-      ['','Todos os drenos dos purgadores foram abertos e estão desentupidos?'],
-      ['','As manobras dos aquecedores estão corretas? (válvulas multivias de caldo, vapor, condensado e aperto dos parafusos das tampas)'],
-      ['','Todos os drenos estão fechados dos tanques de caldo primário, secundário, dosado, clarificado, filtrado e tanques de lodo?'],
-      ['','Foi verificada a manobra de válvulas de caldo embaixo da peneira rotativa?'],
-      ['','As peneiras estáticas estão no lugar correto, encaixadas?'],
-      ['','A válvula do dreno das peneiras estáticas está fechada?'],
-      ['','A válvula de recirculação de lodo na peneira está fechada?'],
-      ['','Tanques de clarisina hidratada estão com nível suficiente para início de moagem?'],
-      ['','Tanque de polímero do decantador está com nível para iniciar a moagem?'],
-      ['','Tanque de polímero do filtro está com nível para iniciar a filtração?'],
-      ['','As manobras da evaporação estão corretas e os evaporadores possuem nível de água?'],
-      ['','Os tanques de água tratada da fábrica e evaporação estão com níveis acima de 80%?'],
-      ['','As válvulas de água de selo das bombas foram abertas e desentupidas?'],
-      ['','A bomba de recirculação de cal foi ligada 10 min antes de iniciar a moagem?'],
-      ['','Quando iniciou a moagem tinha um operador no decantador verificando possíveis vazamentos de caldo?'],
-      ['','Foi ligada a bomba de enzima assim que iniciou a moagem?'],
-      ['','Foram ligados os mexedores dos tanques de caldo assim que iniciou a moagem?'],
-      ['','Foi ligado o mexedor do(s) decantador(es) assim que iniciou a moagem?'],
-      ['','Foi ligado o mexedor do tanque de lodo do decantador?'],
-      ['','Está fazendo correção de pH do caldo assim que iniciar a moagem?'],
-      ['','Foi ligada a(s) bomba(s) de polímero(s) do(s) decantador(es)?'],
-      ['','Foi verificado se a válvula de lodo que cai no tanque de lodo dos filtros está aberta?'],
-      ['','Antes de liberar o funcionamento dos filtros foi verificado nível/válvulas de água de lavagem de tela?'],
-      ['','Após uma hora do início de moagem, iniciou o bombeamento de lodo?'],
-      ['','Após estabilizar o sistema de filtração, foi verificada a limpeza de tela dos filtros prensa?'],
-      ['','Antes de "soltar" a evaporação, as válvulas de condensado de escape e V1 estão fechadas para a caldeira?'],
-      ['','Após iniciar o cozimento/evaporação foi realizada vistoria na tubulação de recalque e retorno do spray?'],
-      ['','Foi verificado se tem nível no balão de selo da liquidação do separador de arraste externo da evaporação?'],
-      ['','Antes de "soltar" a evaporação, ela foi aquecida de forma lenta?'],
-      ['','Assim que a evaporação ficou "em linha" foram reguladas as saídas de gases?'],
-      ['','Após estabilizar a evaporação e pressão de escape, foram coletadas amostras de condensado (V1/escape) para análise de açúcar e dureza?'],
-    ]
-  },
-  {
-    id:'check_liquidacao', name:'Check List — Liquidação', group:'Checklists', category:'checklist',
-    options:['Sim','Não','N.A.'], scoreMap:{'Sim':1,'Não':0,'N.A.':null},
-    items:[
-      ['','Vazão de lodo foi aumentada para 65 m³/h, assim que parou frentes de colheita?'],
-      ['','Após a parada da moenda foi desligado o bombeamento de enzima?'],
-      ['','As válvulas de liquidação do corpo do decantador 1 foram abertas no máximo 50%?'],
-      ['','Alterou a bomba de polímero do decantador para manual 36%, assim que parou a moagem?'],
-      ['','Para manter o brix do xarope abaixo de 70 foi realizada alguma manobra de controle (injeção de condensado, redução de pressão, parada de aquecimento/caixa)?'],
-      ['','Ao enviar caldo para fermentação, alguém da destilaria foi chamado para visualizar a qualidade do caldo?'],
-      ['','Logo que parou a evaporação, foi desligado o bombeamento de neutralizante de vapor?'],
-      ['','Foram desligados os mexedores dos tanques de polímero do decantador e dos filtros após a parada?'],
-      ['','Ao ralear o lodo sem condições de operar com filtro rotativo, a tela ficou limpa após rodar 15 min com água de embebição?'],
-      ['','Todos os aquecedores da linha de aquecimento foram drenados?'],
-      ['','Foram drenadas todas as caixas de evaporação e feito enxágue por 5 min via linha do separador de arraste?'],
-      ['','Foi passada água em todos os aquecedores?'],
-      ['','Foi zerado o nível do Tanque de Lodo TL1 dos decantadores?'],
-      ['','Foi zerado o nível do Tanque de Lodo TQ35 (alimentação dos filtros)?'],
-      ['','Foi zerado o nível do Tanque de Caldo Filtrado TQ41?'],
-      ['','Foi zerado o nível do Tanque de Caldo Clarificado TQ40 (evaporação)?'],
-      ['','Foi zerado o nível do Tanque de Caldo Clarificado para fermentação?'],
-      ['','Ao finalizar caldo filtrado e parar a filtração, foi passada água na linha de caldo?'],
-      ['','Filtro prensa 01 rodou 25 min com água de embebição e foi limpo após parar?'],
-      ['','Filtro prensa 02 rodou 25 min com água de embebição e foi limpo após parar?'],
-      ['','Foram fechadas as válvulas multivias de caldo dos evaporadores e feita a limpeza completa da linha?'],
-      ['','Foi colocada água no último evaporador e bombeada pela linha de xarope até o nível?'],
-      ['','Após finalizar a centrifugação, centrífugas/coxo magma/elevador/esteira foram lavados e enviados ao tanque de liquidação?'],
-      ['','Foi feita a drenagem do tanque de água doce e lavador de pó?'],
-      ['','Foi finalizado o envio das águas doces da fábrica para o decantador?'],
-      ['','Foi drenada toda a limpeza para o tanque de liquidação e enviada ao decantador?'],
-      ['','Foi realizada a manobra da válvula de mel para dorna de fermentação e passada água na linha?'],
-      ['','Após a passagem de água e zerado os níveis dos tanques, os drenos foram abertos?'],
-      ['','As válvulas de água de selo das bombas de caldo foram fechadas?'],
-      ['','A boia do tanque de água residuária da fábrica de açúcar foi erguida?'],
-      ['','Ao finalizar o caldo para o decantador, a bomba de polímero foi desligada e alterada para automático?'],
-    ]
-  },
+/* ---------- modelo ----------
+   Dois pontos de processo: pré-caleado (peagâmetro de processo) e dosado (Inovatronic).
+   Em cada coleta, mede-se o caldo numa bancada (Laboratório ou Instrumentação) e compara-se
+   com o valor indicado pelo instrumento de processo no momento da coleta. */
+const POINTS = [
+  { key:'pre', name:'Caldo pré-caleado', proc:'ph_pre_proc', banc:'ph_pre_banc',
+    procLabel:'pH indicado — peagâmetro de processo', bancLabel:'pH medido na bancada', procShort:'Processo', seriesName:'Peagâmetro de processo', color:'#1c1c1c' },
+  { key:'dos', name:'Caldo dosado', proc:'ph_dos_proc', banc:'ph_dos_banc',
+    procLabel:'pH indicado — Inovatronic', bancLabel:'pH medido na bancada', procShort:'Inovatronic', seriesName:'Inovatronic (processo)', color:'#1c1c1c' },
 ];
+const BENCHES = [
+  { key:'lab',   name:'Laboratório' },
+  { key:'instr', name:'Instrumentação' },
+];
+const DEFAULT_CFG = {
+  points:  { pre:{ setpoint:6.5, tol:0.2 }, dos:{ setpoint:7.3, tol:0.3 } },
+  deltaMax:{ pre:0.30, dos:0.30 },
+  freqHours:2, labPerShift:3, toleranceMin:30,
+};
+let CFG = JSON.parse(JSON.stringify(DEFAULT_CFG));
+let DATA = [];
+let periodDays = 3;
+let currentTab = 'resumo';
+let connState = 'connecting';
 
-/* =========================================================================
-   ESTADO E PERSISTÊNCIA
-   ========================================================================= */
-let DATA = {};       // controlId -> array de registros
-let currentCtrlId = CONTROLS[0].id;
-let lastOperadorName = '';   // memória de sessão — evita redigitar o nome a cada lançamento
-function suggestTurno(){
-  const d = new Date();
-  const mins = d.getHours()*60 + d.getMinutes();
-  if(mins>=420 && mins<=920) return 'A';   // 07:00–15:20
-  if(mins>=921 && mins<=1410) return 'B';  // 15:21–23:30
-  return 'C';                               // 23:31–07:19 (cruza a meia-noite)
-}
-let currentPanelTab = 'registrar';
-
-let CONFIG_VISIBILITY = { controls:{}, fields:{}, frequency:{} };
-
-async function loadConfigVisibility(){
-  const data = await fsGet('app_config', 'visibilidade');
-  CONFIG_VISIBILITY = data || { controls:{}, fields:{}, frequency:{}, ranges:{} };
-  if(!CONFIG_VISIBILITY.controls) CONFIG_VISIBILITY.controls = {};
-  if(!CONFIG_VISIBILITY.fields) CONFIG_VISIBILITY.fields = {};
-  if(!CONFIG_VISIBILITY.frequency) CONFIG_VISIBILITY.frequency = {};
-  if(!CONFIG_VISIBILITY.ranges) CONFIG_VISIBILITY.ranges = {};
-}
-async function saveConfigVisibility(){
-  return await fsSet('app_config', 'visibilidade', CONFIG_VISIBILITY);
-}
-function isControlVisible(ctrlId){
-  const v = CONFIG_VISIBILITY.controls[ctrlId];
-  return v===undefined ? true : v; // padrão: visível
-}
-function isFieldVisible(ctrlId, fieldKey){
-  const byCtrl = CONFIG_VISIBILITY.fields[ctrlId];
-  if(!byCtrl) return true;
-  const v = byCtrl[fieldKey];
-  return v===undefined ? true : v;
-}
-function getRequiredFrequency(ctrlId){
-  const v = CONFIG_VISIBILITY.frequency[ctrlId];
-  return (v===undefined || v===null || v==='' || isNaN(v)) ? null : Number(v);
-}
-/** Faixa de controle (mín/máx) efetiva de um campo: usa o ajuste salvo em Configurações
-    se existir, senão cai no parâmetro recomendado já embutido no cadastro do controle. */
-function getRangeOverride(ctrlId, fieldKey){
-  const byCtrl = CONFIG_VISIBILITY.ranges[ctrlId];
-  return byCtrl ? byCtrl[fieldKey] : undefined;
-}
-function effectiveSpec(ctrlId, fieldLike){
-  const ov = getRangeOverride(ctrlId, fieldLike.key);
-  if(ov){
-    return {
-      specMin: (ov.min!==undefined && ov.min!==null && ov.min!=='') ? Number(ov.min) : undefined,
-      specMax: (ov.max!==undefined && ov.max!==null && ov.max!=='') ? Number(ov.max) : undefined,
-    };
-  }
-  return { specMin: fieldLike.specMin, specMax: fieldLike.specMax };
-}
-function resolvedField(ctrlId, fieldLike){
-  return { ...fieldLike, ...effectiveSpec(ctrlId, fieldLike) };
-}
-function fieldKeysOf(ctrl){
-  if(ctrl.category==='numeric') return ctrl.fields.map(f=>f.key);
-  if(ctrl.category==='boletim') return ctrl.amostras.map(a=>a.key);
-  return [];
-}
-function fieldLabelOf(ctrl, key){
-  if(ctrl.category==='numeric') return (ctrl.fields.find(f=>f.key===key)||{}).label || key;
-  if(ctrl.category==='boletim') return (ctrl.amostras.find(a=>a.key===key)||{}).label || key;
-  return key;
-}
-/** Objeto de campo (numeric ou boletim) pelo key, para pré-preencher a config de faixa. */
-function rawFieldByKey(ctrl, key){
-  if(ctrl.category==='numeric') return ctrl.fields.find(f=>f.key===key);
-  if(ctrl.category==='boletim') return ctrl.amostras.find(a=>a.key===key);
-  return null;
-}
-
-
-async function loadAll(){
-  const promises = CONTROLS.map(async c=>{
-    const data = await fsGet('records', c.id);
-    DATA[c.id] = (data && Array.isArray(data.items)) ? data.items : [];
-  });
-  await Promise.all(promises);
-}
-
-async function saveControl(id){
-  return await fsSet('records', id, { items: DATA[id] });
-}
-
-/* =========================================================================
-   DADOS FICTÍCIOS — para testar usabilidade (não usar em produção)
-   ========================================================================= */
-const DEMO_OPERADORES = ['Carlos Silva','Maria Souza','João Pereira','Ana Costa','Pedro Lima','Rafael Neto'];
-function demoRandBetween(min,max){ return min + Math.random()*(max-min); }
-function demoRandChoice(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
-function demoTurnoForHour(h, m){
-  const mins = h*60 + (m||0);
-  if(mins>=420 && mins<=920) return 'A';
-  if(mins>=921 && mins<=1410) return 'B';
-  return 'C';
-}
-function demoTimestamp(dayOffset){
-  const d = new Date();
-  d.setDate(d.getDate() - dayOffset);
-  d.setHours(Math.floor(Math.random()*24), Math.floor(Math.random()*60), 0, 0);
-  const pad = x=>String(x).padStart(2,'0');
-  return {
-    date: `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,
-    time: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
-    turno: demoTurnoForHour(d.getHours(), d.getMinutes()),
-    ts: d.getTime(),
-  };
-}
-function demoNumericValue(field){
-  const OUT_CHANCE = 0.14;
-  if(field.specMin!==undefined && field.specMax!==undefined){
-    if(Math.random()<OUT_CHANCE){
-      const span = field.specMax-field.specMin;
-      return Math.random()<0.5 ? field.specMin - span*demoRandBetween(0.08,0.3) : field.specMax + span*demoRandBetween(0.08,0.3);
-    }
-    return demoRandBetween(field.specMin, field.specMax);
-  }
-  if(field.specMax!==undefined){
-    return Math.random()<(1-OUT_CHANCE) ? demoRandBetween(field.specMax*0.5, field.specMax*0.95) : field.specMax*demoRandBetween(1.1,1.5);
-  }
-  if(field.specMin!==undefined){
-    return Math.random()<(1-OUT_CHANCE) ? demoRandBetween(field.specMin*1.02, field.specMin*1.3) : field.specMin*demoRandBetween(0.6,0.9);
-  }
-  const u = field.unit || '';
-  const ranges = {
-    '%':[10,95], 's':[15,90], 'min':[3,30], '°C':[40,130], 'm³/h':[5,120],
-    'L':[1,50], 'kg':[5,300], 'sc':[50,400], 'UI':[500,2000], '°Bé':[3,10],
-    'kgf/cm²':[0.3,1.6], '"':[15,28],
-  };
-  const r = ranges[u] || [1,100];
-  return demoRandBetween(r[0], r[1]);
-}
-function demoTextValue(label){
-  const l = label.toLowerCase();
-  if(l.includes('cozedor')) return 'Cozedor ' + (1+Math.floor(Math.random()*3));
-  if(l.includes('massa')) return demoRandChoice(['A','B']);
-  if(l.includes('compartimento')) return String(1+Math.floor(Math.random()*8));
-  if(l.includes('álcool') || l.includes('alcool')) return demoRandChoice(['Anidro','Hidratado']);
-  if(l.includes('produtos')) return demoRandChoice(['Clarisina + Polímero','Polímero padrão','Sem adição extra']);
-  if(l.includes('qualidade')) return demoRandChoice(['Dentro do padrão','Leve turbidez observada','Conforme especificação']);
-  return '';
-}
-
-async function seedDemoData(){
-  CONTROLS.forEach(ctrl=>{
-    const n = 6 + Math.floor(Math.random()*5); // 6 a 10 registros por controle
-    const records = [];
-    for(let i=0;i<n;i++){
-      const {date, time, turno, ts} = demoTimestamp(Math.floor(i/3)); // espalha pelos últimos dias
-      const operador = demoRandChoice(DEMO_OPERADORES);
-      const base = { _date:date, _time:time, _operador:operador, _turno:turno, _ts:ts + i };
-
-      if(ctrl.category==='numeric'){
-        const rec = {...base};
-        (ctrl.textFields||[]).forEach(tf=>{ rec[tf.key] = demoTextValue(tf.label); });
-        ctrl.fields.forEach(f=>{ rec[f.key] = Math.round(demoNumericValue(f)*100)/100; });
-        records.push(rec);
-      } else if(ctrl.category==='boletim'){
-        const rec = {...base, amostras:{}};
-        ctrl.amostras.forEach(a=>{
-          const brix = Math.round(demoNumericValue(a)*100)/100;
-          const out = brix > a.specMax;
-          rec.amostras[a.key] = {
-            brix,
-            motivo: out ? demoRandChoice(['Contaminação no retorno','Vazamento em conexão','Oscilação de processo']) : '',
-            justificativa: out ? demoRandChoice(['Início de turno','Troca de produto','Ajuste em andamento']) : '',
-            acao: out ? demoRandChoice(['Ajustada válvula de retorno','Acionada manutenção','Reforçada limpeza da linha']) : '',
-            avisado: out ? demoRandChoice(DEMO_OPERADORES) : '',
-          };
-        });
-        records.push(rec);
-      } else if(ctrl.category==='checklist'){
-        const weights = [0.75, 0.15, 0.10]; // [melhor opção, pior opção, neutra/N.A.] na ordem definida em ctrl.options
-        const responses = {};
-        ctrl.items.forEach((it,idx)=>{
-          const roll = Math.random();
-          let opt = ctrl.options[0];
-          if(roll >= weights[0] && roll < weights[0]+weights[1]) opt = ctrl.options[1];
-          else if(roll >= weights[0]+weights[1]) opt = ctrl.options[2] || ctrl.options[0];
-          responses[idx] = opt;
-        });
-        const labeledResponses = {};
-        ctrl.items.forEach((it,idx)=>{ labeledResponses[it[1]] = responses[idx]; });
-        const scored = Object.values(responses).map(v=>ctrl.scoreMap[v]).filter(v=>v!==null && v!==undefined);
-        const score = scored.length ? scored.reduce((a,b)=>a+b,0)/scored.length : null;
-        records.push({...base, _score:score, responses:labeledResponses});
-      } else if(ctrl.category==='log'){
-        const checks = {};
-        ctrl.items.forEach(it=>{ checks[it] = Math.random() < 0.85; });
-        records.push({...base, checks});
-      }
-    }
-    records.sort((a,b)=>a._ts-b._ts);
-    DATA[ctrl.id] = records;
-  });
-  await Promise.all(CONTROLS.map(c=>saveControl(c.id)));
-}
-
-async function clearAllData(){
-  CONTROLS.forEach(c=>{ DATA[c.id] = []; });
-  await Promise.all(CONTROLS.map(c=>saveControl(c.id)));
-}
-
-/* =========================================================================
-   HELPERS NUMÉRICOS
-   ========================================================================= */
-function fmt(n, decimals){
-  if(n===null || n===undefined || isNaN(n)) return '—';
-  const d = decimals===undefined ? 2 : decimals;
-  return Number(n).toFixed(d).replace('.', ',');
-}
-function nowParts(){
-  const d = new Date();
-  const pad = x=>String(x).padStart(2,'0');
-  return {
-    date: `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,
-    time: `${pad(d.getHours())}:${pad(d.getMinutes())}`
-  };
-}
-function isOut(field, val){
-  if(val===null || val===undefined || val==='' || isNaN(val)) return false;
-  if(field.specMin!==undefined && val < field.specMin) return true;
-  if(field.specMax!==undefined && val > field.specMax) return true;
-  return false;
-}
-function specText(field){
-  if(field.specMin!==undefined && field.specMax!==undefined) return `${fmt(field.specMin)}–${fmt(field.specMax)}${field.unit? ' '+field.unit:''}`;
-  if(field.specMin!==undefined) return `≥ ${fmt(field.specMin)}${field.unit? ' '+field.unit:''}`;
-  if(field.specMax!==undefined) return `≤ ${fmt(field.specMax)}${field.unit? ' '+field.unit:''}`;
-  return field.unit || '';
-}
-function computeStats(records, key){
-  const vals = records.map(r=>r[key]).filter(v=>v!==undefined && v!==null && v!=='' && !isNaN(v)).map(Number);
-  if(vals.length===0) return null;
-  const sum = vals.reduce((a,b)=>a+b,0);
-  return { min: Math.min(...vals), max: Math.max(...vals), avg: sum/vals.length, n: vals.length };
-}
-function computeAmostraStats(records, amostraKey){
-  const vals = records
-    .map(r=> r.amostras && r.amostras[amostraKey] ? r.amostras[amostraKey].brix : null)
-    .filter(v=>v!==undefined && v!==null && v!=='' && !isNaN(v)).map(Number);
-  if(vals.length===0) return null;
-  const sum = vals.reduce((a,b)=>a+b,0);
-  return { min: Math.min(...vals), max: Math.max(...vals), avg: sum/vals.length, n: vals.length };
-}
-function lastValid(records, getter){
-  for(let i=records.length-1;i>=0;i--){
-    const v = getter(records[i]);
-    if(v!==undefined && v!==null && v!=='') return v;
-  }
-  return null;
-}
-
-/* =========================================================================
-   ADERÊNCIA POR TURNO (TA / TB / TC):
-   % de leituras dentro da faixa simulada/padrão, agrupadas por turno.
-   isOkFn(record) -> true (dentro) | false (fora) | null (não avaliável)
-   ========================================================================= */
-function turnoAdherence(records, isOkFn){
-  const buckets = {A:[], B:[], C:[]};
-  records.forEach(r=>{
-    const t = r._turno;
-    if(!buckets[t]) return;
-    const ok = isOkFn(r);
-    if(ok===null || ok===undefined) return;
-    buckets[t].push(ok ? 1 : 0);
-  });
-  const out = {};
-  ['A','B','C'].forEach(t=>{
-    out[t] = buckets[t].length ? Math.round(buckets[t].reduce((a,b)=>a+b,0)/buckets[t].length*100) : null;
-  });
-  return out;
-}
-function numericIsOk(ctrlId, field){
-  const rf = resolvedField(ctrlId, field);
-  return r=>{
-    const v = r[field.key];
-    if(v===undefined || v===null || v==='') return null;
-    return !isOut(rf, Number(v));
-  };
-}
-function amostraIsOk(ctrlId, amostra){
-  const rf = resolvedField(ctrlId, amostra);
-  return r=>{
-    const am = r.amostras && r.amostras[amostra.key];
-    if(!am || am.brix===undefined || am.brix===null || am.brix==='') return null;
-    if(rf.specMax===undefined) return null;
-    return Number(am.brix) <= rf.specMax;
-  };
-}
-function checklistIsOk(){
-  return r=>{
-    if(r._score===undefined || r._score===null) return null;
-    return r._score >= 0.70; // meta: aderência mínima de 70% para considerar conforme
-  };
-}
-function logIsOk(ctrl){
-  return r=>{
-    if(!r.checks) return null;
-    const done = ctrl.items.filter(it=>r.checks[it]).length;
-    return done === ctrl.items.length;
-  };
-}
-
-/* =========================================================================
-   ADERÊNCIA À FREQUÊNCIA DE DIGITAÇÃO
-   Turnos (horário fixo da usina):
-     A: 07:00 – 15:20   B: 15:21 – 23:30   C: 23:31 – 07:19 (dia seguinte)
-   Cada turno é dividido em janelas do tamanho da frequência configurada;
-   uma janela é considerada cumprida se houver ao menos 1 lançamento dentro
-   dela (com tolerância de 30min para antes/depois). O % de aderência de
-   cada turno é a média do cumprimento de janelas nas últimas ocorrências
-   recentes desse turno. Retorna 0-100 (ou null se não avaliável).
-   ========================================================================= */
-const SHIFT_TOLERANCE_MIN = 30;
-const SHIFT_LOOKBACK_DAYS = 3;
 const SHIFT_DEFS = {
   A: { startH:7,  startM:0,  endH:15, endM:20 },
   B: { startH:15, startM:21, endH:23, endM:30 },
-  C: { startH:23, startM:31, endH:7,  endM:19 }, // cruza a meia-noite
+  C: { startH:23, startM:31, endH:7,  endM:19 },
 };
 
+/* ---------- utilidades ---------- */
+const $ = (sel, root)=> (root||document).querySelector(sel);
+const isNum = v => typeof v==='number' && isFinite(v);
+function pad(n){ return String(n).padStart(2,'0'); }
+function fmt(n, d){ return isNum(n) ? n.toFixed(d===undefined?2:d).replace('.',',') : '—'; }
+function fmtSigned(n){ return isNum(n) ? (n>0?'+':'') + fmt(n) : '—'; }
+function parseNum(s){
+  if(s===null || s===undefined) return null;
+  const t = String(s).trim().replace(',','.');
+  if(t==='') return null;
+  const n = Number(t);
+  return isFinite(n) ? n : NaN;
+}
+function esc(s){ return String(s===null||s===undefined?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function todayStr(d){ d=d||new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function hhmm(d){ d=d||new Date(); return pad(d.getHours())+':'+pad(d.getMinutes()); }
+function tsFrom(dateStr, time){
+  const p = String(dateStr).split('-').map(Number), q = String(time).split(':').map(Number);
+  return new Date(p[0], p[1]-1, p[2], q[0], q[1], 0, 0).getTime();
+}
+function fmtDT(ts){ const d=new Date(ts); return pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+hhmm(d); }
+function turnoForTs(ts){
+  const d = new Date(ts); const m = d.getHours()*60 + d.getMinutes();
+  if(m>=420 && m<=920) return 'A';
+  if(m>=921 && m<=1410) return 'B';
+  return 'C';
+}
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+
+/* ---------- faixas ---------- */
+function rangeMin(p){ return CFG.points[p.key].setpoint - CFG.points[p.key].tol; }
+function rangeMax(p){ return CFG.points[p.key].setpoint + CFG.points[p.key].tol; }
+function isOutPh(v, p){ return isNum(v) && (v < rangeMin(p)-1e-9 || v > rangeMax(p)+1e-9); }
+function deltaOf(r, p){ return (isNum(r[p.banc]) && isNum(r[p.proc])) ? Math.abs(r[p.banc]-r[p.proc]) : null; }
+function biasOf(r, p){ return (isNum(r[p.banc]) && isNum(r[p.proc])) ? (r[p.banc]-r[p.proc]) : null; }
+function isOutDelta(v, p){ return isNum(v) && v > CFG.deltaMax[p.key] + 1e-9; }
+
+/* ---------- Firestore ---------- */
+async function loadConfig(){
+  if(!db) return;
+  try{
+    const snap = await db.collection(CFG_COL).doc(CFG_DOC).get();
+    if(snap.exists){
+      const d = snap.data();
+      CFG = {
+        ...DEFAULT_CFG, ...d,
+        points: { pre:{...DEFAULT_CFG.points.pre, ...((d.points||{}).pre||{})}, dos:{...DEFAULT_CFG.points.dos, ...((d.points||{}).dos||{})} },
+        deltaMax: { ...DEFAULT_CFG.deltaMax, ...(d.deltaMax||{}) },
+      };
+    }
+  }catch(e){ console.error('loadConfig', e); }
+}
+async function saveConfig(){
+  if(!db) return false;
+  try{ await db.collection(CFG_COL).doc(CFG_DOC).set(CFG); return true; }
+  catch(e){ console.error('saveConfig', e); return false; }
+}
+async function appendRecords(recs){
+  if(!db) return false;
+  try{
+    await db.collection(REC_COL).doc(REC_DOC).set({ items: firebase.firestore.FieldValue.arrayUnion(...recs) }, { merge:true });
+    return true;
+  }catch(e){ console.error('appendRecords', e); return false; }
+}
+async function removeRecord(rec){
+  if(!db) return false;
+  try{
+    await db.collection(REC_COL).doc(REC_DOC).set({ items: firebase.firestore.FieldValue.arrayRemove(rec) }, { merge:true });
+    return true;
+  }catch(e){ console.error('removeRecord', e); return false; }
+}
+async function clearRecords(){
+  if(!db) return false;
+  try{ await db.collection(REC_COL).doc(REC_DOC).set({ items: [] }); return true; }
+  catch(e){ console.error('clearRecords', e); return false; }
+}
+function subscribeRecords(){
+  if(!db) return;
+  db.collection(REC_COL).doc(REC_DOC).onSnapshot(snap=>{
+    const d = snap.exists ? snap.data() : null;
+    DATA = (d && Array.isArray(d.items)) ? d.items.slice().sort((a,b)=>(a._ts||0)-(b._ts||0)) : [];
+    connState = 'ok';
+    renderTopbar(); renderResumo(); renderHistory();
+  }, err=>{
+    console.error('onSnapshot', err);
+    connState = 'error';
+    renderTopbar();
+  });
+}
+
+/* ---------- turnos e aderência ---------- */
 function shiftDurationMs(turno){
   const def = SHIFT_DEFS[turno];
-  const startMin = def.startH*60 + def.startM;
-  let endMin = def.endH*60 + def.endM;
-  if(endMin <= startMin) endMin += 24*60; // cruza meia-noite
-  return (endMin-startMin) * 60000;
+  const s = def.startH*60+def.startM; let e = def.endH*60+def.endM;
+  if(e <= s) e += 1440;
+  return (e-s)*60000;
 }
 function shiftStartAtOrBefore(ts, turno){
   const def = SHIFT_DEFS[turno];
-  const sameDay = new Date(ts);
-  sameDay.setHours(def.startH, def.startM, 0, 0);
-  if(sameDay.getTime() <= ts) return sameDay.getTime();
-  const prevDay = new Date(sameDay);
-  prevDay.setDate(prevDay.getDate()-1);
-  return prevDay.getTime();
+  const same = new Date(ts); same.setHours(def.startH, def.startM, 0, 0);
+  if(same.getTime() <= ts) return same.getTime();
+  const prev = new Date(same); prev.setDate(prev.getDate()-1);
+  return prev.getTime();
 }
-function generateRecentShiftInstances(turno, nowMs){
+function recentShiftInstances(turno, nowMs, days){
   const dur = shiftDurationMs(turno);
-  const latestStart = shiftStartAtOrBefore(nowMs, turno);
-  const instances = [];
-  for(let i=0;i<=SHIFT_LOOKBACK_DAYS;i++){
-    const s = latestStart - i*86400000;
-    if(s <= nowMs) instances.push({ start:s, end:s+dur });
+  const latest = shiftStartAtOrBefore(nowMs, turno);
+  const out = [];
+  for(let i=0;i<=days;i++){
+    const s = latest - i*86400000;
+    if(s <= nowMs) out.push({ start:s, end:s+dur });
   }
-  return instances;
+  return out;
 }
-
-/** Retorna {A,B,C} com % (0-100) de aderência à frequência configurada, ou null se não configurada/sem dados. */
-function freqComplianceForControl(ctrl, records){
-  const freqHours = getRequiredFrequency(ctrl.id);
-  const result = { A:null, B:null, C:null };
-  if(!freqHours) return result;
-
-  const freqMs = freqHours * 3600000;
-  const toleranceMs = SHIFT_TOLERANCE_MIN * 60000;
-  const nowMs = Date.now();
-
-  ['A','B','C'].forEach(turno=>{
-    const instances = generateRecentShiftInstances(turno, nowMs);
-    const instanceRatios = [];
-
-    instances.forEach(inst=>{
-      const effectiveEnd = Math.min(inst.end, nowMs);
-      if(effectiveEnd - inst.start < 5*60000) return; // turno recém iniciado — não julgar ainda
-
-      const timestamps = records
-        .filter(r=> r._turno===turno && r._ts!==undefined && r._ts>=inst.start-toleranceMs && r._ts<=inst.end+toleranceMs)
-        .map(r=>r._ts);
-
-      const totalWindows = Math.ceil((inst.end - inst.start)/freqMs);
-      let applicable = 0, satisfied = 0;
-      for(let w=0; w<totalWindows; w++){
-        const wStart = inst.start + w*freqMs;
-        if(wStart > effectiveEnd + toleranceMs) break; // janela ainda não vencida — não penaliza
-        const wEnd = Math.min(wStart + freqMs, inst.end);
-        applicable++;
-        const ok = timestamps.some(t => t >= wStart-toleranceMs && t <= wEnd+toleranceMs);
-        if(ok) satisfied++;
-      }
-      if(applicable>0) instanceRatios.push(satisfied/applicable);
-    });
-
-    if(instanceRatios.length===0){ result[turno] = null; return; }
-    const avg = instanceRatios.reduce((a,b)=>a+b,0)/instanceRatios.length;
-    result[turno] = Math.round(avg*100);
+function expectedSlots(turno, freqHours){
+  return Math.max(1, Math.round(shiftDurationMs(turno)/60000/((freqHours||CFG.freqHours)*60)));
+}
+/** Aderência de um turno: janelas de frequência cumpridas e cotas de bancada (laboratório / instrumentação). */
+function shiftCompliance(turno, records, nowMs){
+  const tolMs = CFG.toleranceMin*60000;
+  const N = expectedSlots(turno);
+  const labQ = Math.min(CFG.labPerShift, N), instrQ = N - labQ;
+  const win = [], labR = [], instrR = [];
+  let last = null;
+  recentShiftInstances(turno, nowMs, periodDays).forEach((inst, idx)=>{
+    const recs = records.filter(r=> r._ts>=inst.start && r._ts<=inst.end);
+    const labCount = recs.filter(r=>r._origem==='lab').length;
+    const instrCount = recs.filter(r=>r._origem==='instr').length;
+    if(idx===0) last = { inProgress: nowMs<inst.end, labCount, instrCount, labQ, instrQ, N };
+    if(Math.min(inst.end,nowMs) - inst.start < 5*60000) return;
+    const times = records.filter(r=> r._ts>=inst.start-tolMs && r._ts<=inst.end+tolMs).map(r=>r._ts);
+    const wLen = (inst.end-inst.start)/N;
+    let app=0, sat=0;
+    for(let w=0; w<N; w++){
+      const ws = inst.start + w*wLen, we = ws + wLen;
+      const ok = times.some(t=> t>=ws-tolMs && t<=we+tolMs);
+      if(ok || we+tolMs <= nowMs){ app++; if(ok) sat++; }
+    }
+    if(app>0) win.push(sat/app);
+    if(inst.end <= nowMs){
+      if(labQ>0) labR.push(Math.min(labCount,labQ)/labQ);
+      if(instrQ>0) instrR.push(Math.min(instrCount,instrQ)/instrQ);
+    }
   });
-
-  return result;
+  const avg = a => a.length ? Math.round(a.reduce((x,y)=>x+y,0)/a.length*100) : null;
+  return { N, pctWin: avg(win), pctLab: avg(labR), pctInstr: avg(instrR), last };
 }
-
-function freqDotColor(pct){
-  if(pct===null || pct===undefined) return null;
-  if(pct>90) return 'var(--green)';
-  if(pct>=70) return 'var(--accent)';
+function dotColor(p){
+  if(p===null || p===undefined) return null;
+  if(p>90) return 'var(--green)';
+  if(p>=70) return 'var(--accent)';
   return 'var(--red)';
 }
-function freqDotTitle(turno, pct, freqHours){
-  if(pct===null) return `Turno ${turno}: sem dados suficientes para avaliar`;
-  return `Turno ${turno}: ${pct}% de aderência à frequência exigida (a cada ${fmt(freqHours,freqHours%1===0?0:1)}h, tolerância ${SHIFT_TOLERANCE_MIN}min)`;
+
+/* ---------- dados do período ---------- */
+function periodRecords(){
+  const cutoff = Date.now() - periodDays*86400000;
+  return DATA.filter(r=> r._ts>=cutoff);
+}
+function statsOf(vals){
+  if(!vals.length) return null;
+  return { mean: vals.reduce((a,b)=>a+b,0)/vals.length, min: Math.min(...vals), max: Math.max(...vals), n: vals.length };
+}
+function pctWithin(recs, getter, isOutFn, turno){
+  const v = recs.filter(r=>r._turno===turno).map(getter).filter(isNum);
+  if(!v.length) return null;
+  return Math.round(v.filter(x=>!isOutFn(x)).length/v.length*100);
+}
+function lastWith(recs, getter){
+  for(let i=recs.length-1;i>=0;i--){ const v=getter(recs[i]); if(isNum(v)) return { v, r:recs[i] }; }
+  return null;
 }
 
-/* =========================================================================
-   RENDER: TOPBAR / RODAPÉ GLOBAL
-   ========================================================================= */
+/* ---------- render: topo ---------- */
 function renderTopbar(){
-  const now = new Date();
-  const meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-  document.getElementById('topbar-mid').innerHTML =
-    `Data: <b>${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()}</b> &nbsp;·&nbsp; ${CONTROLS.length} controles consolidados`;
-  document.getElementById('sub-status').textContent = 'Dados compartilhados entre operadores · atualizado agora';
+  const el = $('#sub-status');
+  if(connState==='error'){ el.textContent = 'Sem conexão com o banco de dados'; return; }
+  if(connState==='connecting'){ el.textContent = 'Carregando dados...'; return; }
+  const last = DATA.length ? DATA[DATA.length-1] : null;
+  el.textContent = DATA.length + ' comparativos' + (last ? ' · último: ' + fmtDT(last._ts) : '');
 }
 
-function renderStatusFooter(){
-  // agrega ok/turno em todos os controles (numeric fields, amostras, checklist, log)
-  const buckets = {A:[], B:[], C:[]};
-  let totalRegistros = 0;
-  let totalForaPadrao = 0;
-  let totalAvaliado = 0;
-
-  CONTROLS.filter(c=>isControlVisible(c.id)).forEach(ctrl=>{
-    const records = DATA[ctrl.id] || [];
-    totalRegistros += records.length;
-    let isOkFns = [];
-    if(ctrl.category==='numeric') isOkFns = ctrl.fields.filter(f=>isFieldVisible(ctrl.id,f.key)).map(numericIsOk);
-    else if(ctrl.category==='boletim') isOkFns = ctrl.amostras.filter(a=>isFieldVisible(ctrl.id,a.key)).map(amostraIsOk);
-    else if(ctrl.category==='checklist') isOkFns = [checklistIsOk()];
-    else if(ctrl.category==='log') isOkFns = [logIsOk(ctrl)];
-
-    records.forEach(r=>{
-      const t = r._turno;
-      isOkFns.forEach(fn=>{
-        const ok = fn(r);
-        if(ok===null || ok===undefined) return;
-        totalAvaliado++;
-        if(!ok) totalForaPadrao++;
-        if(buckets[t]) buckets[t].push(ok?1:0);
-      });
-    });
-  });
-
-  const turnoGlobal = {};
-  ['A','B','C'].forEach(t=>{
-    turnoGlobal[t] = buckets[t].length ? Math.round(buckets[t].reduce((a,b)=>a+b,0)/buckets[t].length*100) : null;
-  });
-  const confGeral = totalAvaliado ? Math.round((totalAvaliado-totalForaPadrao)/totalAvaliado*100) : null;
-
-  const foot = document.getElementById('status-footer');
-  foot.innerHTML = `
-    <div class="sf-block">
-      <div class="sf-label">Registros no Painel</div>
-      <div class="sf-val">${totalRegistros}</div>
-    </div>
-    <div class="sf-block">
-      <div class="sf-label">Leituras Avaliadas</div>
-      <div class="sf-val">${totalAvaliado}</div>
-    </div>
-    <div class="sf-block">
-      <div class="sf-label">Fora do Padrão</div>
-      <div class="sf-val" style="${totalForaPadrao>0?'color:var(--red);':''}">${totalForaPadrao}</div>
-    </div>
-    <div class="sf-block">
-      <div class="sf-label">Confiabilidade Global</div>
-      <div class="sf-turnos">
-        <div><div class="t-lbl">TA</div><div class="t-val">${turnoGlobal.A!==null?turnoGlobal.A+'%':'—'}</div></div>
-        <div><div class="t-lbl">TB</div><div class="t-val">${turnoGlobal.B!==null?turnoGlobal.B+'%':'—'}</div></div>
-        <div><div class="t-lbl">TC</div><div class="t-val">${turnoGlobal.C!==null?turnoGlobal.C+'%':'—'}</div></div>
-      </div>
-    </div>
-    <div class="sf-block">
-      <div class="sf-label">Status do Painel</div>
-      <div class="sf-val" style="font-size:12px;"><span class="sf-status-dot"></span>ATIVO</div>
-    </div>
-    <div class="sf-block" style="flex:0 0 auto;display:flex;align-items:center;">
-      <div class="sf-brand">Painel <span>de Processo</span></div>
-    </div>
-  `;
-}
-
-/* =========================================================================
-   RENDER: RESUMO — GRADE DE SETORES (colunas = grupos de controle)
-   ========================================================================= */
-const DASH_TYPE = {
-  ph:'analise', residual_sprays:'analise', param_tratcaldo:'analise', param_fabrica:'analise',
-  centrifugas_desc:'analise', perdas_fermento:'analise',
-  cristalizacao:'controle', cozimento_producao:'controle', semente_producao:'controle', semente_consumo:'controle',
-  limpeza_cozedores:'controle', limpeza_centrifugas:'controle',
-  mapa_perdas:'controle', check_partida:'controle', check_liquidacao:'controle',
-};
-
-function renderResumo(){
-  renderTopbar();
-  buildSectorBand('sector-grid-analise', CONTROLS.filter(c=>DASH_TYPE[c.id]==='analise' && isControlVisible(c.id)));
-  buildSectorBand('sector-grid-controle', CONTROLS.filter(c=>DASH_TYPE[c.id]==='controle' && isControlVisible(c.id)));
-  renderStatusFooter();
-}
-
-function buildSectorBand(containerId, controlsSubset){
-  const grid = document.getElementById(containerId);
-  grid.innerHTML = '';
-
-  const groups = [];
-  controlsSubset.forEach(c=>{ if(!groups.includes(c.group)) groups.push(c.group); });
-
-  if(groups.length===0){
-    grid.innerHTML = `<div class="kpi-empty" style="padding:10px;">Nenhum controle habilitado nesta faixa — ajuste em Configurações.</div>`;
-    return;
-  }
-
-  groups.forEach(groupName=>{
-    const col = document.createElement('div');
-    col.className = 'sector-col';
-    let colHtml = `<div class="sector-head">${groupName}</div>`;
-    let anyKpi = false;
-
-    controlsSubset.filter(c=>c.group===groupName).forEach(ctrl=>{
-      const records = DATA[ctrl.id] || [];
-      colHtml += `<div class="ctrl-tag"><span class="name-txt">${ctrl.name}</span><span class="goto" data-goto="${ctrl.id}">abrir ▸</span></div>`;
-
-      if(records.length===0){
-        colHtml += `<div class="kpi-cell" data-goto="${ctrl.id}"><div class="kpi-empty">Sem registros ainda — toque para lançar dados</div></div>`;
-        anyKpi = true;
-        return;
-      }
-
-      const freqHours = getRequiredFrequency(ctrl.id);
-      const freqPct = freqComplianceForControl(ctrl, records);
-
-      if(ctrl.category==='numeric'){
-        ctrl.fields.filter(f=>isFieldVisible(ctrl.id, f.key)).forEach(f=>{
-          const st = computeStats(records, f.key);
-          if(!st) return;
-          const rf = resolvedField(ctrl.id, f);
-          const last = lastValid(records, r=>r[f.key]);
-          const out = isOut(rf, Number(last));
-          const ta = turnoAdherence(records, numericIsOk(ctrl.id, f));
-          colHtml += kpiCellHtml({
-            id: ctrl.id, caption: f.label + (f.unit?` (${f.unit})`:''),
-            value: fmt(last), secondary: specText(rf) || fmt(st.avg),
-            ta, out, freqPct, freqHours
-          });
-          anyKpi = true;
-        });
-      } else if(ctrl.category==='boletim'){
-        ctrl.amostras.filter(a=>isFieldVisible(ctrl.id, a.key)).forEach(a=>{
-          const st = computeAmostraStats(records, a.key);
-          if(!st) return;
-          const rf = resolvedField(ctrl.id, a);
-          const last = lastValid(records, r=> r.amostras && r.amostras[a.key] ? r.amostras[a.key].brix : null);
-          const out = last!==null && rf.specMax!==undefined && Number(last) > rf.specMax;
-          const ta = turnoAdherence(records, amostraIsOk(ctrl.id, a));
-          colHtml += kpiCellHtml({
-            id: ctrl.id, caption: a.label + ' (Brix)',
-            value: fmt(last), secondary: rf.specMax!==undefined ? `≤ ${fmt(rf.specMax)}` : '—',
-            ta, out, freqPct, freqHours
-          });
-          anyKpi = true;
-        });
-      } else if(ctrl.category==='checklist'){
-        const last = records[records.length-1];
-        const lastPct = last && last._score!==null && last._score!==undefined ? Math.round(last._score*100) : null;
-        const out = lastPct!==null && lastPct < 70;
-        const ta = turnoAdherence(records, checklistIsOk());
-        colHtml += kpiCellHtml({
-          id: ctrl.id, caption: 'Conformidade do Checklist',
-          value: lastPct!==null ? lastPct+'%' : '—', secondary: 'meta ≥ 70%',
-          ta, out, freqPct, freqHours
-        });
-        anyKpi = true;
-      } else if(ctrl.category==='log'){
-        const last = records[records.length-1];
-        const done = last && last.checks ? ctrl.items.filter(it=>last.checks[it]).length : 0;
-        const out = done < ctrl.items.length;
-        const ta = turnoAdherence(records, logIsOk(ctrl));
-        colHtml += kpiCellHtml({
-          id: ctrl.id, caption: 'Itens de Limpeza Concluídos',
-          value: `${done}/${ctrl.items.length}`, secondary: 'meta: todos',
-          ta, out, freqPct, freqHours
-        });
-        anyKpi = true;
-      }
-    });
-
-    if(!anyKpi){
-      colHtml += `<div class="kpi-empty" style="padding:10px;">Todos os indicadores deste setor estão ocultos — ajuste em Configurações.</div>`;
-    }
-
-    col.innerHTML = colHtml;
-    grid.appendChild(col);
-  });
-
-  grid.querySelectorAll('[data-goto]').forEach(el=>{
-    el.addEventListener('click', ()=>{
-      switchTab('controles');
-      selectControl(el.dataset.goto);
-    });
-  });
-}
-
-function kpiCellHtml({id, caption, value, secondary, ta, out, freqPct, freqHours}){
-  freqPct = freqPct || {A:null,B:null,C:null};
-  const dot = (turno)=>{
-    const pct = freqPct[turno];
-    const color = freqDotColor(pct);
-    if(!color) return '';
-    return `<span class="freq-dot" style="background:${color};" title="${freqDotTitle(turno, pct, freqHours)}"></span>`;
+/* ---------- render: monitoramento ---------- */
+function kpiCard(o){
+  const dot = (t)=>{
+    const c = dotColor(o.freq ? o.freq[t] : null);
+    if(!c) return '';
+    return `<span class="freq-dot" style="background:${c};" title="Turno ${t}: ${o.freq[t]}% das leituras esperadas (frequência de ${fmt(CFG.freqHours, CFG.freqHours%1===0?0:1)} h)"></span>`;
   };
+  const ta = o.ta || {A:null,B:null,C:null};
   return `
-    <div class="kpi-cell ${out?'is-red':''}" data-goto="${id}">
-      <div class="kpi-caption">${caption}</div>
+    <div class="kpi-cell ${o.out?'is-red':''}">
+      <div class="kpi-caption">${o.caption}</div>
       <div class="kpi-value-row">
-        <div class="kpi-value">${value}</div>
-        <div class="kpi-secondary">${secondary}</div>
+        <div class="kpi-value">${o.value}</div>
+        <div class="kpi-secondary">${o.secondary||''}</div>
       </div>
       <div class="kpi-turno-lbl"><span>TA${dot('A')}</span><span>TB${dot('B')}</span><span>TC${dot('C')}</span></div>
       <div class="kpi-turno-val">
         <span>${ta.A!==null?ta.A:'—'}</span><span>${ta.B!==null?ta.B:'—'}</span><span>${ta.C!==null?ta.C:'—'}</span><span class="unit">%</span>
       </div>
-    </div>
-  `;
+    </div>`;
 }
 
-/* =========================================================================
-   RENDER: NAV DE CONTROLES
-   ========================================================================= */
-function renderNav(){
-  const nav = document.getElementById('ctrl-nav');
-  nav.innerHTML = '';
-  let groupSeen = {};
-  CONTROLS.forEach((c,i)=>{
-    if(!groupSeen[c.group]){
-      groupSeen[c.group] = true;
-      const gh = document.createElement('div');
-      gh.className = 'ctrl-nav-group';
-      gh.textContent = c.group;
-      nav.appendChild(gh);
-    }
-    const item = document.createElement('div');
-    item.className = 'ctrl-nav-item' + (c.id===currentCtrlId ? ' active':'');
-    item.dataset.id = c.id;
-    item.innerHTML = `<span class="n">${i+1}</span><span>${c.name}</span>`;
-    item.addEventListener('click', ()=>selectControl(c.id));
-    nav.appendChild(item);
-  });
+function renderResumo(){
+  const recs = periodRecords();
+  const now = Date.now();
+  const comp = {}; ['A','B','C'].forEach(t=> comp[t] = shiftCompliance(t, DATA, now));
+  const freq = { A:comp.A.pctWin, B:comp.B.pctWin, C:comp.C.pctWin };
+  POINTS.forEach(p=> renderPoint(p, recs, freq));
+  renderAdherence(comp);
+  renderFooter(recs, comp);
 }
 
-function selectControl(id){
-  currentCtrlId = id;
-  currentPanelTab = 'registrar';
-  renderNav();
-  renderCtrlPanel();
-}
+function renderPoint(p, recs, freq){
+  const cfg = CFG.points[p.key];
+  const outFn = v => isOutPh(v, p);
+  const turnoPcts = (get, fn)=> ({ A:pctWithin(recs,get,fn,'A'), B:pctWithin(recs,get,fn,'B'), C:pctWithin(recs,get,fn,'C') });
+  let cards = '';
 
-/* =========================================================================
-   RENDER: PAINEL DO CONTROLE (registrar / histórico)
-   ========================================================================= */
-function renderCtrlPanel(){
-  const ctrl = CONTROLS.find(c=>c.id===currentCtrlId);
-  const wrap = document.getElementById('ctrl-panel');
-  const records = DATA[ctrl.id] || [];
-
-  wrap.innerHTML = `
-    <div class="panel">
-      <h2>${ctrl.name}</h2>
-      <div class="sub">${ctrl.group} ${ctrl.note ? '· <span style="color:var(--accent);font-weight:700;">'+ctrl.note+'</span>' : ''}</div>
-      <div class="panel-tabs">
-        <button class="ptab ${currentPanelTab==='registrar'?'active':''}" data-ptab="registrar">Registrar</button>
-        <button class="ptab ${currentPanelTab==='historico'?'active':''}" data-ptab="historico">Histórico (${records.length})</button>
-      </div>
-      <div id="panel-body"></div>
-    </div>
-  `;
-
-  wrap.querySelectorAll('[data-ptab]').forEach(b=>{
-    b.addEventListener('click', ()=>{ currentPanelTab = b.dataset.ptab; renderCtrlPanel(); });
-  });
-
-  const body = document.getElementById('panel-body');
-  if(currentPanelTab === 'registrar'){
-    renderForm(ctrl, body);
-  }else{
-    renderHistory(ctrl, body);
-  }
-}
-
-/* =========================================================================
-   LEITURA DE FOTO (OCR via Claude Vision) — preenche campos numéricos
-   a partir de uma foto de anotação manuscrita do operador.
-   ========================================================================= */
-function fileToBase64(file){
-  return new Promise((resolve, reject)=>{
-    const reader = new FileReader();
-    reader.onload = ()=> resolve(reader.result.split(',')[1]);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
-
-function buildOcrFieldList(ctrl){
-  if(ctrl.category==='numeric'){
-    return ctrl.fields.map(f=>`"${f.key}" = ${f.label}${f.unit?' (unidade: '+f.unit+')':''}`).join('\n');
-  }
-  if(ctrl.category==='boletim'){
-    return ctrl.amostras.map(a=>`"${a.key}" = Brix de ${a.label}`).join('\n');
-  }
-  return '';
-}
-
-async function callClaudeVisionOCR(ctrl, base64Data, mediaType){
-  const prompt = `Esta é uma foto de uma anotação manuscrita (à caneta, em papel) feita por um operador de uma usina de açúcar e etanol, com leituras de processo.
-
-Extraia os valores numéricos correspondentes exatamente a estes campos (chave = descrição do campo):
-${buildOcrFieldList(ctrl)}
-
-Responda APENAS com um objeto JSON válido, sem nenhum texto antes ou depois, sem marcação markdown/crases, no formato exato:
-{"chave1": valor_numerico_ou_null, "chave2": valor_numerico_ou_null}
-
-Regras: use ponto decimal (não vírgula). Se um campo não estiver legível, não aparecer na foto, ou você não tiver certeza, use null para ele — nunca invente um valor.`;
-
-  const response = await fetch('https://api.anthropic.com/v1/messages', {
-    method:'POST',
-    headers: anthropicHeaders(),
-    body: JSON.stringify({
-      model: 'claude-sonnet-4-6',
-      max_tokens: 1000,
-      messages: [{
-        role: 'user',
-        content: [
-          { type:'image', source:{ type:'base64', media_type: mediaType, data: base64Data } },
-          { type:'text', text: prompt },
-        ],
-      }],
-    }),
-  });
-  if(!response.ok) throw new Error('Falha na leitura da foto (status '+response.status+')');
-  const data = await response.json();
-  const textBlocks = (data.content||[]).filter(b=>b.type==='text').map(b=>b.text);
-  let raw = textBlocks.join('\n').trim().replace(/```json|```/g,'').trim();
-  try{
-    return JSON.parse(raw);
-  }catch(e){
-    console.error('OCR: resposta não era JSON válido ->', raw);
-    throw new Error('Não consegui interpretar os valores lidos na foto.');
-  }
-}
-
-function ocrBlockHtml(){
-  return `
-    <div class="ocr-row">
-      <input type="file" accept="image/*" capture="environment" id="ocr-file-input" style="display:none;">
-      <button type="button" class="ocr-btn" id="ocr-btn">📷 Preencher com foto</button>
-      <span class="ocr-status" id="ocr-status">Tire uma foto da anotação em papel e a IA tenta preencher os campos abaixo — sempre revise antes de salvar.</span>
-    </div>
-  `;
-}
-
-function wireOcrUI(ctrl, body){
-  const fileInput = body.querySelector('#ocr-file-input');
-  const btn = body.querySelector('#ocr-btn');
-  const status = body.querySelector('#ocr-status');
-  if(!fileInput || !btn) return;
-
-  btn.addEventListener('click', ()=> fileInput.click());
-
-  fileInput.addEventListener('change', async ()=>{
-    const file = fileInput.files[0];
-    if(!file) return;
-    if(!AI_KEY_OK){
-      status.className = 'ocr-status err';
-      status.textContent = 'Chave da API da Anthropic não configurada — veja a tela de configuração inicial do site.';
-      fileInput.value = '';
-      return;
-    }
-    btn.disabled = true;
-    status.className = 'ocr-status';
-    status.textContent = 'Lendo a foto…';
-    try{
-      const base64Data = await fileToBase64(file);
-      const parsed = await callClaudeVisionOCR(ctrl, base64Data, file.type || 'image/jpeg');
-
-      let filledCount = 0, totalCount = 0;
-      if(ctrl.category==='numeric'){
-        ctrl.fields.forEach(f=>{
-          totalCount++;
-          const v = parsed[f.key];
-          if(v!==null && v!==undefined && !isNaN(v)){
-            const inp = body.querySelector(`input[data-key="${f.key}"]`);
-            if(inp){
-              inp.value = v;
-              inp.classList.add('filled-by-photo');
-              inp.dispatchEvent(new Event('input'));
-              filledCount++;
-            }
-          }
-        });
-      } else if(ctrl.category==='boletim'){
-        ctrl.amostras.forEach(a=>{
-          totalCount++;
-          const v = parsed[a.key];
-          if(v!==null && v!==undefined && !isNaN(v)){
-            const inp = body.querySelector(`input[data-am="${a.key}"][data-am-field="brix"]`);
-            if(inp){
-              inp.value = v;
-              inp.classList.add('filled-by-photo');
-              inp.dispatchEvent(new Event('input'));
-              filledCount++;
-            }
-          }
-        });
-      }
-
-      if(filledCount>0){
-        status.className = 'ocr-status ok';
-        status.textContent = `✓ ${filledCount} de ${totalCount} campos preenchidos a partir da foto (destacados em azul) — confira os valores antes de salvar.`;
-      }else{
-        status.className = 'ocr-status err';
-        status.textContent = 'Não consegui identificar nenhum valor legível nessa foto. Tente uma foto mais nítida ou preencha manualmente.';
-      }
-    }catch(e){
-      console.error(e);
-      status.className = 'ocr-status err';
-      status.textContent = 'Erro ao ler a foto: ' + e.message;
-    }
-    btn.disabled = false;
-    fileInput.value = '';
-  });
-}
-
-function renderForm(ctrl, body, onSaved){
-  const {date, time} = nowParts();
-  onSaved = onSaved || (()=>renderCtrlPanel());
-
-  let metaHtml = `
-    <div class="meta-row">
-      <div class="field"><label>Data</label><input type="date" id="f-date" value="${date}"></div>
-      <div class="field"><label>Hora</label><input type="time" id="f-time" value="${time}"></div>
-      <div class="field"><label>Operador</label><input type="text" id="f-operador" placeholder="Nome do operador" value="${lastOperadorName}"></div>
-      <div class="field"><label>Turno</label>
-        <select id="f-turno">
-          <option value="A" ${suggestTurno()==='A'?'selected':''}>Turno A</option>
-          <option value="B" ${suggestTurno()==='B'?'selected':''}>Turno B</option>
-          <option value="C" ${suggestTurno()==='C'?'selected':''}>Turno C</option>
-        </select>
-      </div>
-    </div>
-  `;
-
-  if(ctrl.category === 'numeric'){
-    let fieldsHtml = '';
-    if(ctrl.textFields){
-      fieldsHtml += `<div class="fields-grid">` + ctrl.textFields.map(tf=>`
-        <div class="field num-field"><label>${tf.label}</label><input type="text" data-text-key="${tf.key}"></div>
-      `).join('') + `</div>`;
-    }
-    const sections = {};
-    ctrl.fields.forEach(f=>{
-      const sec = f.section || '__default__';
-      if(!sections[sec]) sections[sec] = [];
-      sections[sec].push(f);
+  // processo
+  const getProc = r=>r[p.proc], getBanc = r=>r[p.banc];
+  [[`${p.name} — ${p.procLabel}`, getProc], [`${p.name} — ${p.bancLabel}`, getBanc]].forEach(([caption, get])=>{
+    const st = statsOf(recs.map(get).filter(isNum));
+    const lw = lastWith(recs, get);
+    cards += kpiCard({
+      caption, value: lw ? fmt(lw.v) : '—',
+      secondary: st ? `méd ${fmt(st.mean)}<br>mín ${fmt(st.min)} · máx ${fmt(st.max)}` : 'sem dados',
+      out: lw ? outFn(lw.v) : false, ta: turnoPcts(get, outFn), freq,
     });
-    Object.keys(sections).forEach(sec=>{
-      if(sec !== '__default__') fieldsHtml += `<div class="section-label">${sec}</div>`;
-      fieldsHtml += `<div class="fields-grid">` + sections[sec].map(f=>{
-        const rf = resolvedField(ctrl.id, f);
-        return `
-        <div class="field num-field">
-          <label>${f.label}${f.unit?(' <span style=\"color:#8a8f8c;font-weight:400;\">('+f.unit+')</span>'):''}
-            ${(rf.specMin!==undefined||rf.specMax!==undefined) ? `<span class="spec">${specText(rf)}</span>` : ''}
-          </label>
-          <input type="number" step="0.01" inputmode="decimal" data-key="${f.key}" data-specmin="${rf.specMin??''}" data-specmax="${rf.specMax??''}">
-        </div>
-      `;
-      }).join('') + `</div>`;
+  });
+  // deltas por bancada
+  BENCHES.forEach(b=>{
+    const sub = recs.filter(r=>r._origem===b.key);
+    const getD = r=>deltaOf(r,p), getB = r=>biasOf(r,p);
+    const st = statsOf(sub.map(getD).filter(isNum));
+    const bias = statsOf(sub.map(getB).filter(isNum));
+    const lw = lastWith(sub, getD);
+    const dFn = v => isOutDelta(v, p);
+    const ta = { A:pctWithin(sub,getD,dFn,'A'), B:pctWithin(sub,getD,dFn,'B'), C:pctWithin(sub,getD,dFn,'C') };
+    cards += kpiCard({
+      caption: `Δ bancada ${b.name} × ${p.procShort} (máx ${fmt(CFG.deltaMax[p.key])})`,
+      value: lw ? fmt(lw.v) : '—',
+      secondary: st ? `méd ${fmt(st.mean)} · máx ${fmt(st.max)}<br>viés médio ${fmtSigned(bias.mean)}` : 'sem dados',
+      out: lw ? dFn(lw.v) : false, ta,
     });
-    if(ctrl.refNotes){
-      fieldsHtml += `<div class="ref-note"><b>Referências não numéricas:</b> ${ctrl.refNotes.join(' · ')}</div>`;
-    }
-    body.innerHTML = metaHtml + ocrBlockHtml() + fieldsHtml + `
-      <div class="sticky-save-bar">
-        <button class="btn-primary" id="btn-save">Salvar registro</button>
-        <span class="save-msg" id="save-msg">Registro salvo ✓</span>
-      </div>
-    `;
-    wireOcrUI(ctrl, body);
-    body.querySelectorAll('input[data-key]').forEach(inp=>{
-      inp.addEventListener('input', ()=>{
-        const min = inp.dataset.specmin!=='' ? Number(inp.dataset.specmin) : undefined;
-        const max = inp.dataset.specmax!=='' ? Number(inp.dataset.specmax) : undefined;
-        const v = inp.value==='' ? null : Number(inp.value);
-        const out = isOut({specMin:min, specMax:max}, v);
-        inp.classList.toggle('out-of-spec', out);
+  });
+
+  const root = $('#pt-'+p.key);
+  root.innerHTML = `
+    <div class="band-title" style="margin-top:6px;">${esc(p.name)} <small>SP ${fmt(cfg.setpoint)} · faixa ${fmt(rangeMin(p))} – ${fmt(rangeMax(p))} · Δ máx ${fmt(CFG.deltaMax[p.key])}</small></div>
+    <div class="ph-kpi-row">${cards}</div>
+    <div class="chart-box">
+      <h3>Tendência — ${esc(p.name)}: processo × bancada</h3>
+      <div class="chart-area"></div>
+      <div class="chart-legend"></div>
+    </div>`;
+  renderChart(p, recs, $('.chart-area', root), $('.chart-legend', root));
+}
+
+function markerSvg(shape, x, y, c){
+  if(shape==='sq') return `<rect x="${(x-3.5).toFixed(1)}" y="${(y-3.5).toFixed(1)}" width="7" height="7" fill="${c}"/>`;
+  if(shape==='tri') return `<path d="M${x.toFixed(1)},${(y-4.5).toFixed(1)} L${(x+4.5).toFixed(1)},${(y+3.5).toFixed(1)} L${(x-4.5).toFixed(1)},${(y+3.5).toFixed(1)} Z" fill="${c}"/>`;
+  return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.8" fill="${c}"/>`;
+}
+function renderChart(p, recs, el, lg){
+  const pts = recs.slice(-60);
+  const series = [
+    { key:p.proc, name:p.seriesName, color:'#1c1c1c', shape:'circle' },
+    { key:p.banc, name:'Bancada (medido)', color:'#e8720c', shape:'sq' },
+  ];
+  if(!pts.length){ el.innerHTML = '<div class="no-data">Sem leituras no período selecionado.</div>'; lg.innerHTML=''; return; }
+  const W=720, H=250, L=44, R=14, T=14, B=34;
+  let t0 = pts[0]._ts, t1 = pts[pts.length-1]._ts; if(t1===t0) t1 = t0 + 3600000;
+  const all = [];
+  series.forEach(s=> pts.forEach(r=>{ if(isNum(r[s.key])) all.push(r[s.key]); }));
+  const lo = Math.min(rangeMin(p), ...all) - 0.1, hi = Math.max(rangeMax(p), ...all) + 0.1;
+  const X = t => L + (t-t0)/(t1-t0)*(W-L-R);
+  const Y = v => T + (hi-v)/(hi-lo)*(H-T-B);
+  const sp = CFG.points[p.key].setpoint;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tendência de pH — ${esc(p.name)}">`;
+  svg += `<rect x="${L}" y="${Y(rangeMax(p)).toFixed(1)}" width="${W-L-R}" height="${(Y(rangeMin(p))-Y(rangeMax(p))).toFixed(1)}" fill="#1f8a4c" opacity=".12"/>`;
+  for(let i=0;i<=5;i++){
+    const v = lo + (hi-lo)*i/5, y = Y(v);
+    svg += `<line x1="${L}" x2="${W-R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#d4d7d5" stroke-width="1"/>`;
+    svg += `<text x="${L-6}" y="${(y+3.5).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#6c716f">${fmt(v)}</text>`;
+  }
+  svg += `<line x1="${L}" x2="${W-R}" y1="${Y(sp).toFixed(1)}" y2="${Y(sp).toFixed(1)}" stroke="#1f8a4c" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+  svg += `<text x="${L+4}" y="${(Y(sp)-4).toFixed(1)}" text-anchor="start" font-size="10.5" fill="#1f8a4c" font-weight="700">SP ${fmt(sp)}</text>`;
+  svg += `<text x="${L}" y="${H-10}" font-size="10.5" fill="#6c716f">${fmtDT(t0)}</text>`;
+  svg += `<text x="${W-R}" y="${H-10}" text-anchor="end" font-size="10.5" fill="#6c716f">${fmtDT(t1)}</text>`;
+  series.forEach(s=>{
+    const sp2 = pts.filter(r=>isNum(r[s.key]));
+    if(sp2.length>1) svg += `<polyline fill="none" stroke="${s.color}" stroke-width="1.5" opacity=".7" points="${sp2.map(r=>X(r._ts).toFixed(1)+','+Y(r[s.key]).toFixed(1)).join(' ')}"/>`;
+    sp2.forEach(r=>{ svg += markerSvg(s.shape, X(r._ts), Y(r[s.key]), isOutPh(r[s.key], p) ? '#e2231a' : s.color); });
+  });
+  svg += '</svg>';
+  el.innerHTML = svg;
+  lg.innerHTML = series.map(s=>`<span><svg width="12" height="12" viewBox="-6 -6 12 12">${markerSvg(s.shape,0,0,s.color)}</svg>${esc(s.name)}</span>`).join('')
+    + '<span><span class="legend-swatch" style="background:#1f8a4c;opacity:.25;"></span>faixa de controle · ponto vermelho = fora da faixa</span>';
+}
+
+function renderAdherence(comp){
+  const label = t => ({A:'A (07:00–15:20)',B:'B (15:21–23:30)',C:'C (23:31–07:19)'})[t];
+  const cell = p=>{
+    const c = dotColor(p);
+    return `<span class="dot" style="background:${c||'#fff'};"></span>${p===null?'—':p+'%'}`;
+  };
+  let rows = '';
+  ['A','B','C'].forEach(t=>{
+    const c = comp[t], l = c.last;
+    const cur = l ? `Lab ${l.labCount}/${l.labQ}` + (l.instrQ>0 ? ` · Instr ${l.instrCount}/${l.instrQ}` : '') + (l.inProgress ? ' <small style="color:var(--muted)">(em andamento)</small>' : '') : '—';
+    rows += `<tr><td><b>Turno ${label(t)}</b></td><td>${c.N}</td><td>${cell(c.pctWin)}</td><td>${cell(c.pctLab)}</td><td>${c.last && c.last.instrQ>0 ? cell(c.pctInstr) : '—'}</td><td>${cur}</td></tr>`;
+  });
+  $('#adh-sub').textContent = `a cada ${fmt(CFG.freqHours, CFG.freqHours%1===0?0:1)} h · tolerância ${CFG.toleranceMin} min · verde >90% · amarelo 70–90% · vermelho <70%`;
+  $('#ph-adh').innerHTML = `
+    <div class="table-wrap" style="max-height:none;margin-bottom:14px;"><table class="adh-table">
+      <thead><tr><th>Turno</th><th>Comparativos esperados</th><th>Frequência cumprida</th><th>Cota laboratório</th><th>Cota instrumentação</th><th>Último turno</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
+}
+
+function renderFooter(recs, comp){
+  let total=0, fora=0, dTot=0, dFora=0;
+  const byT = {A:[],B:[],C:[]};
+  recs.forEach(r=>{
+    POINTS.forEach(p=>{
+      [p.proc, p.banc].forEach(k=>{
+        if(isNum(r[k])){ total++; const o=isOutPh(r[k],p); if(o) fora++; if(byT[r._turno]) byT[r._turno].push(o?0:1); }
       });
+      const d = deltaOf(r,p);
+      if(isNum(d)){ dTot++; if(isOutDelta(d,p)) dFora++; }
     });
-    body.querySelector('#btn-save').addEventListener('click', async ()=>{
-      lastOperadorName = (body.querySelector('#f-operador').value || '').trim() || lastOperadorName;
-      const rec = {
-        _date: body.querySelector('#f-date').value,
-        _time: body.querySelector('#f-time').value,
-        _operador: body.querySelector('#f-operador').value || '—',
-        _turno: body.querySelector('#f-turno').value,
-        _ts: Date.now(),
-      };
-      body.querySelectorAll('input[data-key]').forEach(inp=>{
-        rec[inp.dataset.key] = inp.value===''? null : Number(inp.value);
-      });
-      body.querySelectorAll('input[data-text-key]').forEach(inp=>{
-        rec[inp.dataset.textKey] = inp.value;
-      });
-      DATA[ctrl.id].push(rec);
-      const ok = await saveControl(ctrl.id);
-      renderResumo();
-      flashSave(body, ok, onSaved);
-    });
-
-  } else if(ctrl.category === 'boletim'){
-    let amostrasHtml = ctrl.amostras.map((a,idx)=>{
-      const rf = resolvedField(ctrl.id, a);
-      return `
-      <div class="section-label" style="${idx===0?'margin-top:0;':''}">${a.label} <span style="font-weight:400;text-transform:none;">${rf.specMax!==undefined?('(limite ≤ '+fmt(rf.specMax)+')'):'(sem limite definido)'}</span></div>
-      <div class="fields-grid">
-        <div class="field num-field">
-          <label>Brix</label>
-          <input type="number" step="0.01" inputmode="decimal" data-am="${a.key}" data-am-field="brix" data-specmax="${rf.specMax??''}">
-        </div>
-        <div class="field"><label>Motivo (o que aconteceu)</label><input type="text" data-am="${a.key}" data-am-field="motivo"></div>
-        <div class="field"><label>Justificativa</label><input type="text" data-am="${a.key}" data-am-field="justificativa"></div>
-        <div class="field"><label>Ação Tomada</label><input type="text" data-am="${a.key}" data-am-field="acao"></div>
-        <div class="field"><label>Avisado (Responsável)</label><input type="text" data-am="${a.key}" data-am-field="avisado"></div>
-      </div>
-    `;
-    }).join('');
-    body.innerHTML = metaHtml + ocrBlockHtml() + amostrasHtml + `
-      <div class="sticky-save-bar">
-        <button class="btn-primary" id="btn-save">Salvar boletim</button>
-        <span class="save-msg" id="save-msg">Boletim salvo ✓</span>
-      </div>
-    `;
-    wireOcrUI(ctrl, body);
-    body.querySelectorAll('input[data-am-field="brix"]').forEach(inp=>{
-      inp.addEventListener('input', ()=>{
-        const max = inp.dataset.specmax!=='' ? Number(inp.dataset.specmax) : undefined;
-        const v = inp.value==='' ? null : Number(inp.value);
-        inp.classList.toggle('out-of-spec', v!==null && !isNaN(v) && max!==undefined && v > max);
-      });
-    });
-    body.querySelector('#btn-save').addEventListener('click', async ()=>{
-      const amostras = {};
-      ctrl.amostras.forEach(a=>{ amostras[a.key] = {brix:null, motivo:'', justificativa:'', acao:'', avisado:''}; });
-      body.querySelectorAll('[data-am]').forEach(inp=>{
-        const k = inp.dataset.am, f = inp.dataset.amField;
-        amostras[k][f] = f==='brix' ? (inp.value===''? null : Number(inp.value)) : inp.value;
-      });
-      lastOperadorName = (body.querySelector('#f-operador').value || '').trim() || lastOperadorName;
-      const rec = {
-        _date: body.querySelector('#f-date').value,
-        _time: body.querySelector('#f-time').value,
-        _operador: body.querySelector('#f-operador').value || '—',
-        _turno: body.querySelector('#f-turno').value,
-        _ts: Date.now(),
-        amostras,
-      };
-      DATA[ctrl.id].push(rec);
-      const ok = await saveControl(ctrl.id);
-      renderResumo();
-      flashSave(body, ok, onSaved);
-    });
-
-  } else if(ctrl.category === 'checklist'){
-    let itemsHtml = ctrl.items.map((it,idx)=>{
-      const [area, text] = it;
-      const btns = ctrl.options.map(opt=>{
-        const cls = opt==='Sim'||opt==='Aderente' ? 'sel-ok' : (opt==='Não'||opt==='Não Aderente' ? 'sel-bad' : (opt==='N.A.' ? 'sel-na' : 'sel-mid'));
-        return `<button type="button" data-idx="${idx}" data-opt="${opt}" data-cls="${cls}">${opt}</button>`;
-      }).join('');
-      return `
-        <div class="checklist-item">
-          <div class="ci-text">${area?`<span class="area">${area}</span>`:''}${text}</div>
-          <div class="seg" data-item="${idx}">${btns}</div>
-        </div>
-      `;
-    }).join('');
-    body.innerHTML = metaHtml + `<div>${itemsHtml}</div>` + `
-      <div class="sticky-save-bar">
-        <button class="btn-primary" id="btn-save">Salvar checklist</button>
-        <span class="save-msg" id="save-msg">Checklist salva ✓</span>
-      </div>
-    `;
-    const responses = {};
-    body.querySelectorAll('.seg button').forEach(btn=>{
-      btn.addEventListener('click', ()=>{
-        const idx = btn.dataset.idx;
-        responses[idx] = btn.dataset.opt;
-        const seg = btn.parentElement;
-        seg.querySelectorAll('button').forEach(b=>b.classList.remove('sel-ok','sel-bad','sel-mid','sel-na'));
-        btn.classList.add(btn.dataset.cls);
-      });
-    });
-    body.querySelector('#btn-save').addEventListener('click', async ()=>{
-      const labeledResponses = {};
-      ctrl.items.forEach((it,idx)=>{ labeledResponses[it[1]] = responses[idx] || null; });
-      const scored = Object.values(responses).map(v=>ctrl.scoreMap[v]).filter(v=>v!==null && v!==undefined);
-      const score = scored.length ? scored.reduce((a,b)=>a+b,0)/scored.length : null;
-      lastOperadorName = (body.querySelector('#f-operador').value || '').trim() || lastOperadorName;
-      const rec = {
-        _date: body.querySelector('#f-date').value,
-        _time: body.querySelector('#f-time').value,
-        _operador: body.querySelector('#f-operador').value || '—',
-        _turno: body.querySelector('#f-turno').value,
-        _ts: Date.now(),
-        _score: score,
-        responses: labeledResponses,
-      };
-      DATA[ctrl.id].push(rec);
-      const ok = await saveControl(ctrl.id);
-      renderResumo();
-      flashSave(body, ok, onSaved);
-    });
-
-  } else if(ctrl.category === 'log'){
-    let itemsHtml = ctrl.items.map((it,idx)=>`
-      <div class="log-item">
-        <input type="checkbox" id="log-${idx}" data-item="${it}">
-        <label for="log-${idx}">${it} limpo</label>
-      </div>
-    `).join('');
-    body.innerHTML = metaHtml + `<div>${itemsHtml}</div>` + `
-      <div class="sticky-save-bar">
-        <button class="btn-primary" id="btn-save">Salvar registro</button>
-        <span class="save-msg" id="save-msg">Registro salvo ✓</span>
-      </div>
-    `;
-    body.querySelector('#btn-save').addEventListener('click', async ()=>{
-      const checks = {};
-      body.querySelectorAll('input[type=checkbox]').forEach(cb=>{ checks[cb.dataset.item] = cb.checked; });
-      lastOperadorName = (body.querySelector('#f-operador').value || '').trim() || lastOperadorName;
-      const rec = {
-        _date: body.querySelector('#f-date').value,
-        _time: body.querySelector('#f-time').value,
-        _operador: body.querySelector('#f-operador').value || '—',
-        _turno: body.querySelector('#f-turno').value,
-        _ts: Date.now(),
-        checks,
-      };
-      DATA[ctrl.id].push(rec);
-      const ok = await saveControl(ctrl.id);
-      renderResumo();
-      flashSave(body, ok, onSaved);
-    });
-  }
+  });
+  const tp = t => byT[t].length ? Math.round(byT[t].reduce((a,b)=>a+b,0)/byT[t].length*100)+'%' : '—';
+  const win = ['A','B','C'].map(t=>comp[t].pctWin).filter(v=>v!==null);
+  const adh = win.length ? Math.round(win.reduce((a,b)=>a+b,0)/win.length) : null;
+  $('#status-footer').innerHTML = `
+    <div class="sf-block"><div class="sf-label">Comparativos no período</div><div class="sf-val">${recs.length}</div></div>
+    <div class="sf-block"><div class="sf-label">Medições fora da faixa</div><div class="sf-val" style="${fora>0?'color:var(--red);':''}">${fora} <span style="font-size:11px;color:var(--muted);font-weight:600;">de ${total}</span></div></div>
+    <div class="sf-block"><div class="sf-label">Δ acima do máximo</div><div class="sf-val" style="${dFora>0?'color:var(--red);':''}">${dFora} <span style="font-size:11px;color:var(--muted);font-weight:600;">de ${dTot}</span></div></div>
+    <div class="sf-block"><div class="sf-label">Dentro da faixa por turno</div>
+      <div class="sf-turnos">
+        <div><div class="t-lbl">TA</div><div class="t-val">${tp('A')}</div></div>
+        <div><div class="t-lbl">TB</div><div class="t-val">${tp('B')}</div></div>
+        <div><div class="t-lbl">TC</div><div class="t-val">${tp('C')}</div></div>
+      </div></div>
+    <div class="sf-block"><div class="sf-label">Aderência de frequência</div><div class="sf-val">${adh===null?'—':adh+'%'}</div></div>`;
 }
 
-function flashSave(body, ok, onSaved){
-  const msg = body.querySelector('#save-msg');
-  if(!msg) return;
-  msg.textContent = ok ? '✓ Registro salvo' : '✗ Erro ao salvar — tente novamente';
-  msg.style.color = ok ? 'var(--green)' : 'var(--red)';
-  msg.classList.add('show');
-  setTimeout(()=>msg.classList.remove('show'), 2500);
-  if(ok && onSaved) onSaved();
-}
-
-function renderHistory(ctrl, body){
-  const records = DATA[ctrl.id] || [];
-  if(records.length===0){
-    body.innerHTML = `<div class="no-data">Nenhum registro salvo para este controle ainda.</div>`;
-    return;
-  }
-  const sorted = [...records].sort((a,b)=>b._ts-a._ts);
-
-  let summaryHtml = '';
-  if(ctrl.category==='numeric'){
-    summaryHtml = `<div class="stat-summary-row">` + ctrl.fields.map(f=>{
-      const st = computeStats(records, f.key);
-      if(!st) return '';
-      return `<div class="stat"><div class="label">${f.label}</div><div class="val">${fmt(st.min)} / ${fmt(st.avg)} / ${fmt(st.max)}</div></div>`;
-    }).join('') + `</div><div style="font-size:10px;color:var(--muted);margin:-8px 0 12px;">valores: mín / média / máx</div>`;
-  } else if(ctrl.category==='boletim'){
-    summaryHtml = `<div class="stat-summary-row">` + ctrl.amostras.map(a=>{
-      const st = computeAmostraStats(records, a.key);
-      if(!st) return '';
-      return `<div class="stat"><div class="label">${a.label}</div><div class="val">${fmt(st.min)} / ${fmt(st.avg)} / ${fmt(st.max)}</div></div>`;
-    }).join('') + `</div><div style="font-size:10px;color:var(--muted);margin:-8px 0 12px;">Brix: mín / média / máx</div>`;
-  }
-
-  let cols = ['Data','Hora','Operador','Turno'];
-  let rowsHtml = '';
-  if(ctrl.category==='numeric'){
-    const allTextKeys = (ctrl.textFields||[]).map(t=>t.key);
-    cols = cols.concat((ctrl.textFields||[]).map(t=>t.label)).concat(ctrl.fields.map(f=>f.label + (f.unit?` (${f.unit})`:'')));
-    rowsHtml = sorted.map(r=>`
-      <tr>
-        <td>${r._date||''}</td><td>${r._time||''}</td><td>${r._operador||''}</td><td>${r._turno||''}</td>
-        ${allTextKeys.map(k=>`<td>${r[k]||''}</td>`).join('')}
-        ${ctrl.fields.map(f=>{
-          const v = r[f.key];
-          const out = isOut(resolvedField(ctrl.id, f), v);
-          return `<td style="${out?'color:var(--red);font-weight:700;':''}">${v===null||v===undefined?'—':fmt(v)}</td>`;
-        }).join('')}
-      </tr>
-    `).join('');
-  } else if(ctrl.category==='checklist'){
-    cols = cols.concat(['Conformidade']);
-    rowsHtml = sorted.map(r=>`
-      <tr>
-        <td>${r._date||''}</td><td>${r._time||''}</td><td>${r._operador||''}</td><td>${r._turno||''}</td>
-        <td style="${r._score!==null && r._score<0.70 ? 'color:var(--red);font-weight:700;':''}">${r._score!==null&&r._score!==undefined ? Math.round(r._score*100)+'%' : '—'}</td>
-      </tr>
-    `).join('');
-  } else if(ctrl.category==='log'){
-    cols = cols.concat(['Itens Limpos']);
-    rowsHtml = sorted.map(r=>{
-      const done = ctrl.items.filter(it=>r.checks && r.checks[it]).length;
-      return `
-        <tr>
-          <td>${r._date||''}</td><td>${r._time||''}</td><td>${r._operador||''}</td><td>${r._turno||''}</td>
-          <td>${done}/${ctrl.items.length}</td>
-        </tr>
-      `;
-    }).join('');
-  } else if(ctrl.category==='boletim'){
-    cols = cols.concat(ctrl.amostras.flatMap(a=>[`${a.label} (Brix)`, `${a.label} — Ocorrência`]));
-    rowsHtml = sorted.map(r=>`
-      <tr>
-        <td>${r._date||''}</td><td>${r._time||''}</td><td>${r._operador||''}</td><td>${r._turno||''}</td>
-        ${ctrl.amostras.map(a=>{
-          const am = (r.amostras && r.amostras[a.key]) || {};
-          const brix = am.brix;
-          const rf = resolvedField(ctrl.id, a);
-          const out = brix!==null && brix!==undefined && !isNaN(brix) && rf.specMax!==undefined && Number(brix) > rf.specMax;
-          const occ = [am.motivo, am.justificativa, am.acao].filter(Boolean).join(' · ') || '—';
-          const avisado = am.avisado ? ` (avisado: ${am.avisado})` : '';
-          return `<td style="${out?'color:var(--red);font-weight:700;':''}">${brix===null||brix===undefined?'—':fmt(brix)}</td><td style="font-family:var(--sans);white-space:normal;min-width:220px;">${occ}${avisado}</td>`;
-        }).join('')}
-      </tr>
-    `).join('');
-  }
-
-  body.innerHTML = summaryHtml + `
-    <div class="table-wrap">
-      <table>
-        <thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead>
-        <tbody>${rowsHtml}</tbody>
-      </table>
-    </div>
-  `;
-}
-
-/* =========================================================================
-   ABA DEDICADA — CONTROLE DE pHs (Dosado/Caleado · Clarificado · Xarope + Deltas)
-   Usa os registros do controle 'ph' e calcula os deltas em tempo real.
-   ========================================================================= */
-function phDeltas(rec){
-  // Delta usa o pH Dosado de Laboratório como referência (valor mais confiável para fins de conformidade)
-  const dosado = rec.ph_dosado_lab, clar = rec.ph_clarificado, xarope = rec.ph_xarope;
-  const d1 = (dosado!==null && dosado!==undefined && clar!==null && clar!==undefined) ? Math.abs(dosado-clar) : null;
-  const d2 = (clar!==null && clar!==undefined && xarope!==null && xarope!==undefined) ? Math.abs(clar-xarope) : null;
-  return {d1, d2};
-}
-const PH_DELTA_SPEC = { d1max: 0.30, d2max: 0.50 }; // conforme Parâmetros de Processo — Tratamento de Caldo
-
-function renderPhTab(){
-  const ctrl = CONTROLS.find(c=>c.id==='ph');
-  const records = DATA[ctrl.id] || [];
-  const kpiWrap = document.getElementById('ph-kpis');
-  const histWrap = document.getElementById('ph-history');
-  const formWrap = document.getElementById('ph-form-body');
-
-  const fSecLab = resolvedField(ctrl.id, ctrl.fields.find(f=>f.key==='ph_secundario_lab'));
-  const fSecSup = resolvedField(ctrl.id, ctrl.fields.find(f=>f.key==='ph_secundario_superv'));
-  const fDosLab = resolvedField(ctrl.id, ctrl.fields.find(f=>f.key==='ph_dosado_lab'));
-  const fDosSup = resolvedField(ctrl.id, ctrl.fields.find(f=>f.key==='ph_dosado_superv'));
-  const fClar = resolvedField(ctrl.id, ctrl.fields.find(f=>f.key==='ph_clarificado'));
-  const fXarope = resolvedField(ctrl.id, ctrl.fields.find(f=>f.key==='ph_xarope'));
-
-  if(records.length===0){
-    kpiWrap.innerHTML = `<div class="kpi-empty" style="padding:14px;">Nenhuma leitura de pH registrada ainda — use o formulário abaixo.</div>`;
-    histWrap.innerHTML = '';
-  }else{
-    const lastRec = records[records.length-1];
-    const {d1, d2} = phDeltas(lastRec);
-
-    const stD = records.map(phDeltas);
-    const d1Vals = stD.map(x=>x.d1).filter(v=>v!==null);
-    const d2Vals = stD.map(x=>x.d2).filter(v=>v!==null);
-    const d1Avg = d1Vals.length ? d1Vals.reduce((a,b)=>a+b,0)/d1Vals.length : null;
-    const d2Avg = d2Vals.length ? d2Vals.reduce((a,b)=>a+b,0)/d2Vals.length : null;
-
-    const freqHours = getRequiredFrequency('ph');
-    const freqPct = freqComplianceForControl(ctrl, records);
-
-    kpiWrap.innerHTML =
-      kpiCellHtml({id:'ph', caption:'pH Secundário — Laboratório', value:fmt(lastRec.ph_secundario_lab), secondary:specText(fSecLab), ta:turnoAdherence(records, numericIsOk(ctrl.id, fSecLab)), out:isOut(fSecLab, lastRec.ph_secundario_lab), freqPct, freqHours}) +
-      kpiCellHtml({id:'ph', caption:'pH Secundário — Supervisório', value:fmt(lastRec.ph_secundario_superv), secondary:specText(fSecSup), ta:turnoAdherence(records, numericIsOk(ctrl.id, fSecSup)), out:isOut(fSecSup, lastRec.ph_secundario_superv), freqPct, freqHours}) +
-      kpiCellHtml({id:'ph', caption:'pH Dosado — Laboratório', value:fmt(lastRec.ph_dosado_lab), secondary:specText(fDosLab), ta:turnoAdherence(records, numericIsOk(ctrl.id, fDosLab)), out:isOut(fDosLab, lastRec.ph_dosado_lab), freqPct, freqHours}) +
-      kpiCellHtml({id:'ph', caption:'pH Dosado — Supervisório', value:fmt(lastRec.ph_dosado_superv), secondary:specText(fDosSup), ta:turnoAdherence(records, numericIsOk(ctrl.id, fDosSup)), out:isOut(fDosSup, lastRec.ph_dosado_superv), freqPct, freqHours}) +
-      kpiCellHtml({id:'ph', caption:'pH Clarificado', value:fmt(lastRec.ph_clarificado), secondary:specText(fClar), ta:turnoAdherence(records, numericIsOk(ctrl.id, fClar)), out:isOut(fClar, lastRec.ph_clarificado), freqPct, freqHours}) +
-      kpiCellHtml({id:'ph', caption:'pH Xarope', value:fmt(lastRec.ph_xarope), secondary:specText(fXarope), ta:turnoAdherence(records, numericIsOk(ctrl.id, fXarope)), out:isOut(fXarope, lastRec.ph_xarope), freqPct, freqHours}) +
-      kpiCellHtml({id:'ph', caption:'Δ pH Dosado (Lab) → Clarificado', value:fmt(d1), secondary:`≤ ${fmt(PH_DELTA_SPEC.d1max)} · méd ${fmt(d1Avg)}`, ta:turnoAdherence(records, r=>{const x=phDeltas(r).d1; return x===null?null:x<=PH_DELTA_SPEC.d1max;}), out:d1!==null && d1>PH_DELTA_SPEC.d1max, freqPct, freqHours}) +
-      kpiCellHtml({id:'ph', caption:'Δ pH Clarificado → Xarope', value:fmt(d2), secondary:`≤ ${fmt(PH_DELTA_SPEC.d2max)} · méd ${fmt(d2Avg)}`, ta:turnoAdherence(records, r=>{const x=phDeltas(r).d2; return x===null?null:x<=PH_DELTA_SPEC.d2max;}), out:d2!==null && d2>PH_DELTA_SPEC.d2max, freqPct, freqHours});
-
-    const sorted = [...records].sort((a,b)=>b._ts-a._ts);
-    const rows = sorted.map(r=>{
-      const {d1, d2} = phDeltas(r);
-      const outSecLab = isOut(fSecLab, r.ph_secundario_lab), outSecSup = isOut(fSecSup, r.ph_secundario_superv);
-      const outDosLab = isOut(fDosLab, r.ph_dosado_lab), outDosSup = isOut(fDosSup, r.ph_dosado_superv);
-      const outClar = isOut(fClar, r.ph_clarificado), outXarope = isOut(fXarope, r.ph_xarope);
-      const outD1 = d1!==null && d1>PH_DELTA_SPEC.d1max, outD2 = d2!==null && d2>PH_DELTA_SPEC.d2max;
-      return `<tr>
-        <td>${r._date||''}</td><td>${r._time||''}</td><td>${r._turno||''}</td><td>${r._operador||''}</td>
-        <td style="${outSecLab?'color:var(--red);font-weight:700;':''}">${fmt(r.ph_secundario_lab)}</td>
-        <td style="${outSecSup?'color:var(--red);font-weight:700;':''}">${fmt(r.ph_secundario_superv)}</td>
-        <td style="${outDosLab?'color:var(--red);font-weight:700;':''}">${fmt(r.ph_dosado_lab)}</td>
-        <td style="${outDosSup?'color:var(--red);font-weight:700;':''}">${fmt(r.ph_dosado_superv)}</td>
-        <td style="${outClar?'color:var(--red);font-weight:700;':''}">${fmt(r.ph_clarificado)}</td>
-        <td style="${outXarope?'color:var(--red);font-weight:700;':''}">${fmt(r.ph_xarope)}</td>
-        <td style="${outD1?'color:var(--red);font-weight:700;':''}">${fmt(d1)}</td>
-        <td style="${outD2?'color:var(--red);font-weight:700;':''}">${fmt(d2)}</td>
-      </tr>`;
-    }).join('');
-    histWrap.innerHTML = `
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Data</th><th>Hora</th><th>Turno</th><th>Operador</th><th>pH Sec. Lab</th><th>pH Sec. Superv.</th><th>pH Dosado Lab</th><th>pH Dosado Superv.</th><th>pH Clarificado</th><th>pH Xarope</th><th>Δ Dosado(Lab)-Clarif</th><th>Δ Clarif-Xarope</th></tr></thead>
-          <tbody>${rows}</tbody>
-        </table>
-      </div>
-    `;
-  }
-
-  renderForm(ctrl, formWrap, ()=>renderPhTab());
-}
-
-/* =========================================================================
-   ABA DEDICADA — CONTROLE DE LIMPEZAS (Cozedores + Centrífugas Contínuas)
-   ========================================================================= */
-const LIMPEZA_IDS = ['limpeza_cozedores', 'limpeza_centrifugas'];
-let currentLimpezaId = LIMPEZA_IDS[0];
-let currentLimpezaPanelTab = 'registrar';
-
-function renderLimpezaNav(){
-  const nav = document.getElementById('limpeza-nav');
-  nav.innerHTML = '';
-  LIMPEZA_IDS.forEach((id,i)=>{
-    const ctrl = CONTROLS.find(c=>c.id===id);
-    const item = document.createElement('div');
-    item.className = 'ctrl-nav-item' + (id===currentLimpezaId ? ' active':'');
-    item.innerHTML = `<span class="n">${i+1}</span><span>${ctrl.name}</span>`;
-    item.addEventListener('click', ()=>{ currentLimpezaId = id; currentLimpezaPanelTab='registrar'; renderLimpezaNav(); renderLimpezaPanel(); });
-    nav.appendChild(item);
-  });
-}
-
-function renderLimpezaPanel(){
-  const ctrl = CONTROLS.find(c=>c.id===currentLimpezaId);
-  const wrap = document.getElementById('limpeza-panel');
-  const records = DATA[ctrl.id] || [];
-
-  wrap.innerHTML = `
-    <div class="panel">
-      <h2>${ctrl.name}</h2>
-      <div class="sub">${ctrl.group}</div>
-      <div class="panel-tabs">
-        <button class="ptab ${currentLimpezaPanelTab==='registrar'?'active':''}" data-ptab="registrar">Registrar</button>
-        <button class="ptab ${currentLimpezaPanelTab==='historico'?'active':''}" data-ptab="historico">Histórico (${records.length})</button>
-      </div>
-      <div id="limpeza-panel-body"></div>
-    </div>
-  `;
-  wrap.querySelectorAll('[data-ptab]').forEach(b=>{
-    b.addEventListener('click', ()=>{ currentLimpezaPanelTab = b.dataset.ptab; renderLimpezaPanel(); });
-  });
-  const body = document.getElementById('limpeza-panel-body');
-  if(currentLimpezaPanelTab === 'registrar'){
-    renderForm(ctrl, body, ()=>renderLimpezaPanel());
-  }else{
-    renderHistory(ctrl, body);
-  }
-}
-
-/* =========================================================================
-   ABA DEDICADA — CONFIGURAÇÕES (quais indicadores/controles aparecem no Monitoramento)
-   ========================================================================= */
-const DASH_LABEL = { analise:'Análise', controle:'Controle' };
-
-function renderConfigTab(){
-  const wrap = document.getElementById('config-list');
-  const groups = [];
-  CONTROLS.forEach(c=>{ if(!groups.includes(c.group)) groups.push(c.group); });
-
-  let html = '';
-  groups.forEach(groupName=>{
-    html += `<div class="cfg-group-title">${groupName}</div>`;
-    CONTROLS.filter(c=>c.group===groupName).forEach(ctrl=>{
-      const visible = isControlVisible(ctrl.id);
-      const keys = fieldKeysOf(ctrl);
-      const hasFields = keys.length > 0;
-      html += `
-        <div class="cfg-ctrl" data-ctrl="${ctrl.id}">
-          <div class="cfg-ctrl-head">
-            <input type="checkbox" data-cfg-ctrl="${ctrl.id}" ${visible?'checked':''}>
-            <span class="name">${ctrl.name}</span>
-            <span class="dashtag">${DASH_LABEL[DASH_TYPE[ctrl.id]]||''}</span>
-            ${hasFields ? `<span class="expand" data-expand="${ctrl.id}">indicadores ▾</span>` : ''}
-          </div>
-          <div class="cfg-freq-row">
-            <label>Frequência exigida de digitação</label>
-            <div class="cfg-freq-input">
-              <input type="number" step="0.5" min="0.5" max="24" placeholder="ex: 2" data-cfg-freq="${ctrl.id}" value="${getRequiredFrequency(ctrl.id) ?? ''}">
-              <span>horas &nbsp;·&nbsp; tolerância fixa de ${SHIFT_TOLERANCE_MIN}min</span>
-            </div>
-          </div>
-          ${hasFields ? `<div class="cfg-fields" id="cfg-fields-${ctrl.id}">
-            ${keys.map(k=>{
-              const rawField = rawFieldByKey(ctrl, k);
-              const spec = effectiveSpec(ctrl.id, rawField);
-              const override = getRangeOverride(ctrl.id, k);
-              const recommended = (rawField.specMin!==undefined || rawField.specMax!==undefined)
-                ? `padrão recomendado: ${specText(rawField) || '—'}` : 'sem padrão recomendado nas planilhas';
-              return `
-              <div class="cfg-field-item cfg-field-item-range">
-                <div class="cfg-field-row">
-                  <input type="checkbox" data-cfg-field="${ctrl.id}" data-field-key="${k}" ${isFieldVisible(ctrl.id,k)?'checked':''}>
-                  <span>${fieldLabelOf(ctrl,k)}</span>
-                </div>
-                <div class="cfg-range-row">
-                  <label>Faixa de controle</label>
-                  <input type="number" step="0.01" placeholder="mín" class="cfg-range-input" data-cfg-range-min="${ctrl.id}" data-range-key="${k}" value="${spec.specMin??''}">
-                  <span>–</span>
-                  <input type="number" step="0.01" placeholder="máx" class="cfg-range-input" data-cfg-range-max="${ctrl.id}" data-range-key="${k}" value="${spec.specMax??''}">
-                  ${rawField.unit?`<span class="cfg-range-unit">${rawField.unit}</span>`:''}
-                  ${override ? `<button type="button" class="cfg-range-reset" data-cfg-range-reset="${ctrl.id}" data-range-key="${k}">restaurar padrão</button>` : ''}
-                </div>
-                <div class="cfg-range-hint">${recommended}</div>
-              </div>
-            `;
-            }).join('')}
-          </div>` : ''}
-        </div>
-      `;
-    });
-  });
-  wrap.innerHTML = html;
-
-  wrap.querySelectorAll('[data-expand]').forEach(el=>{
-    el.addEventListener('click', ()=>{
-      const id = el.dataset.expand;
-      const box = document.getElementById('cfg-fields-'+id);
-      box.classList.toggle('open');
-      el.textContent = box.classList.contains('open') ? 'indicadores ▴' : 'indicadores ▾';
-    });
-  });
-
-  wrap.querySelectorAll('[data-cfg-ctrl]').forEach(cb=>{
-    cb.addEventListener('change', async ()=>{
-      CONFIG_VISIBILITY.controls[cb.dataset.cfgCtrl] = cb.checked;
-      await saveConfigVisibility();
-      renderResumo();
-    });
-  });
-  wrap.querySelectorAll('[data-cfg-field]').forEach(cb=>{
-    cb.addEventListener('change', async ()=>{
-      const ctrlId = cb.dataset.cfgField, key = cb.dataset.fieldKey;
-      if(!CONFIG_VISIBILITY.fields[ctrlId]) CONFIG_VISIBILITY.fields[ctrlId] = {};
-      CONFIG_VISIBILITY.fields[ctrlId][key] = cb.checked;
-      await saveConfigVisibility();
-      renderResumo();
-    });
-  });
-  wrap.querySelectorAll('[data-cfg-freq]').forEach(inp=>{
-    inp.addEventListener('change', async ()=>{
-      const ctrlId = inp.dataset.cfgFreq;
-      const v = inp.value.trim();
-      CONFIG_VISIBILITY.frequency[ctrlId] = v==='' ? null : Number(v);
-      await saveConfigVisibility();
-      renderResumo();
-    });
-  });
-
-  async function saveRangeFromInputs(ctrlId, key){
-    const minInp = wrap.querySelector(`[data-cfg-range-min="${ctrlId}"][data-range-key="${key}"]`);
-    const maxInp = wrap.querySelector(`[data-cfg-range-max="${ctrlId}"][data-range-key="${key}"]`);
-    const minV = minInp.value.trim(), maxV = maxInp.value.trim();
-    if(!CONFIG_VISIBILITY.ranges[ctrlId]) CONFIG_VISIBILITY.ranges[ctrlId] = {};
-    CONFIG_VISIBILITY.ranges[ctrlId][key] = {
-      min: minV==='' ? null : Number(minV),
-      max: maxV==='' ? null : Number(maxV),
-    };
-    await saveConfigVisibility();
-    renderResumo();
-  }
-  wrap.querySelectorAll('[data-cfg-range-min], [data-cfg-range-max]').forEach(inp=>{
-    inp.addEventListener('change', ()=>{
-      const ctrlId = inp.dataset.cfgRangeMin || inp.dataset.cfgRangeMax;
-      saveRangeFromInputs(ctrlId, inp.dataset.rangeKey);
-    });
-  });
-  wrap.querySelectorAll('[data-cfg-range-reset]').forEach(btn=>{
-    btn.addEventListener('click', async ()=>{
-      const ctrlId = btn.dataset.cfgRangeReset, key = btn.dataset.rangeKey;
-      if(CONFIG_VISIBILITY.ranges[ctrlId]) delete CONFIG_VISIBILITY.ranges[ctrlId][key];
-      await saveConfigVisibility();
-      renderConfigTab();
-      renderResumo();
+/* ---------- render: histórico ---------- */
+function renderHistory(){
+  const el = $('#ph-history');
+  if(!el) return;
+  const rows = DATA.slice(-40).reverse();
+  if(!rows.length){ el.innerHTML = '<div class="no-data">Nenhum lançamento ainda.</div>'; return; }
+  const phCell = (r,k,p)=>{ const v=r[k]; return isNum(v) ? `<td class="${isOutPh(v,p)?'out':''}">${fmt(v)}</td>` : '<td>—</td>'; };
+  const dCell = (r,p)=>{ const v=deltaOf(r,p); return isNum(v) ? `<td class="${isOutDelta(v,p)?'out':''}">${fmt(v)}</td>` : '<td>—</td>'; };
+  const [pre, dos] = POINTS;
+  el.innerHTML = `
+    <div class="table-wrap"><table>
+      <thead><tr><th>Data</th><th>Coleta</th><th>Medição</th><th>Inclusão</th><th>Turno</th><th>Bancada</th><th>Operador</th>
+        <th>Pré proc.</th><th>Pré banc.</th><th>Δ Pré</th><th>Dosado (Inov.)</th><th>Dosado banc.</th><th>Δ Dosado</th><th>Obs.</th><th></th></tr></thead>
+      <tbody>${rows.map(r=>`
+        <tr><td>${esc((r._date||'').split('-').reverse().join('/'))}</td><td>${esc(r._hora_coleta||'—')}</td><td>${esc(r._hora_medicao||'—')}</td><td>${esc(r._hora_inclusao||'—')}</td>
+          <td>${esc(r._turno||'—')}</td><td>${r._origem==='lab'?'Laboratório':'Instrumentação'}</td><td>${esc(r._operador||'—')}</td>
+          ${phCell(r,pre.proc,pre)}${phCell(r,pre.banc,pre)}${dCell(r,pre)}
+          ${phCell(r,dos.proc,dos)}${phCell(r,dos.banc,dos)}${dCell(r,dos)}
+          <td style="white-space:normal;max-width:200px;">${esc(r.observacao||'')}</td>
+          <td><button class="del-btn" data-del="${esc(r._id)}" title="Excluir lançamento">🗑</button></td></tr>`).join('')}
+      </tbody></table></div>`;
+  el.querySelectorAll('[data-del]').forEach(b=>{
+    b.addEventListener('click', async ()=>{
+      const rec = DATA.find(r=>r._id===b.getAttribute('data-del'));
+      if(!rec) return;
+      if(!confirm('Excluir este lançamento?')) return;
+      const ok = await removeRecord(rec);
+      if(!ok) alert('Não foi possível excluir. Verifique a conexão.');
     });
   });
 }
 
-document.getElementById('btn-config-all').addEventListener('click', async ()=>{
-  CONTROLS.forEach(c=>{
-    CONFIG_VISIBILITY.controls[c.id] = true;
-    const keys = fieldKeysOf(c);
-    if(keys.length){
-      if(!CONFIG_VISIBILITY.fields[c.id]) CONFIG_VISIBILITY.fields[c.id] = {};
-      keys.forEach(k=> CONFIG_VISIBILITY.fields[c.id][k] = true);
-    }
-  });
-  await saveConfigVisibility();
-  renderConfigTab();
-  renderResumo();
-});
-document.getElementById('btn-config-none').addEventListener('click', async ()=>{
-  CONTROLS.forEach(c=>{
-    CONFIG_VISIBILITY.controls[c.id] = false;
-  });
-  await saveConfigVisibility();
-  renderConfigTab();
-  renderResumo();
-});
-
-/* =========================================================================
-   TABS TOPO
-   ========================================================================= */
-/* =========================================================================
-   BASE DE CONHECIMENTO (planos de ação por tipo de desvio)
-   ========================================================================= */
-let KNOWLEDGE_BASE = [];
-
-async function loadKnowledgeBase(){
-  const data = await fsGet('app_config', 'knowledge_base');
-  KNOWLEDGE_BASE = (data && Array.isArray(data.items)) ? data.items : [];
-}
-async function saveKnowledgeBase(){
-  return await fsSet('app_config', 'knowledge_base', { items: KNOWLEDGE_BASE });
-}
-
-function renderKbSelect(){
-  const sel = document.getElementById('kb-ctrl');
-  sel.innerHTML = `<option value="geral">Geral (não ligado a um controle específico)</option>` +
-    CONTROLS.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
-}
-
-function renderKbList(){
-  const wrap = document.getElementById('kb-list');
-  if(KNOWLEDGE_BASE.length===0){
-    wrap.innerHTML = `<div class="kpi-empty" style="padding:6px 0;">Nenhum item cadastrado ainda.</div>`;
-    return;
-  }
-  wrap.innerHTML = [...KNOWLEDGE_BASE].reverse().map(item=>{
-    const ctrl = CONTROLS.find(c=>c.id===item.ctrlId);
-    const tag = ctrl ? ctrl.name : 'Geral';
-    return `
-      <div class="kb-item">
-        <div class="kb-title"><span>${item.title}</span><button class="kb-del" data-kb-del="${item.id}">remover</button></div>
-        <div class="kb-tag">${tag}</div>
-        <div class="kb-body">${item.content}</div>
-      </div>
-    `;
-  }).join('');
-  wrap.querySelectorAll('[data-kb-del]').forEach(btn=>{
-    btn.addEventListener('click', async ()=>{
-      if(!confirm('Remover este item da base de conhecimento?')) return;
-      KNOWLEDGE_BASE = KNOWLEDGE_BASE.filter(k=>k.id!==btn.dataset.kbDel);
-      await saveKnowledgeBase();
-      renderKbList();
-    });
-  });
-}
-
-document.getElementById('kb-add-btn').addEventListener('click', async ()=>{
-  const title = document.getElementById('kb-title').value.trim();
-  const ctrlId = document.getElementById('kb-ctrl').value;
-  const content = document.getElementById('kb-content').value.trim();
-  if(!title || !content){ alert('Preencha o título e o conteúdo do plano de ação.'); return; }
-  KNOWLEDGE_BASE.push({ id:'kb_'+Date.now(), title, ctrlId, content });
-  await saveKnowledgeBase();
-  document.getElementById('kb-title').value = '';
-  document.getElementById('kb-content').value = '';
-  renderKbList();
-});
-
-/* =========================================================================
-   SNAPSHOT DO PROCESSO — contexto compacto para a IA
-   ========================================================================= */
-function buildProcessSnapshotText(){
-  const lines = [];
+/* ---------- render: formulário ---------- */
+let clockTimer = null;
+function renderForm(){
+  const body = $('#ph-form-body');
+  const origem = lsGet('ph_origem')==='instr' ? 'instr' : 'lab';
   const now = new Date();
-  lines.push(`Data/hora atual: ${now.toLocaleString('pt-BR')}`);
-  lines.push('');
-  lines.push('=== INDICADORES (última leitura de cada controle visível) ===');
-
-  CONTROLS.filter(c=>isControlVisible(c.id)).forEach(ctrl=>{
-    const records = DATA[ctrl.id] || [];
-    if(records.length===0){
-      lines.push(`- ${ctrl.name}: sem registros ainda.`);
-      return;
-    }
-    const freqHours = getRequiredFrequency(ctrl.id);
-    const freqPct = freqHours ? freqComplianceForControl(ctrl, records) : null;
-    const freqTxt = freqPct ? ` | aderência à frequência (a cada ${freqHours}h) — TA:${freqPct.A??'—'}% TB:${freqPct.B??'—'}% TC:${freqPct.C??'—'}%` : '';
-
-    if(ctrl.category==='numeric'){
-      const parts = ctrl.fields.filter(f=>isFieldVisible(ctrl.id,f.key)).map(f=>{
-        const rf = resolvedField(ctrl.id, f);
-        const last = lastValid(records, r=>r[f.key]);
-        const out = isOut(rf, Number(last));
-        return `${f.label}=${fmt(last)}${f.unit?f.unit:''}${out?' [FORA DO PADRÃO, ref '+specText(rf)+']':''}`;
-      });
-      lines.push(`- ${ctrl.name}: ${parts.join(', ')}${freqTxt}`);
-    } else if(ctrl.category==='boletim'){
-      const parts = ctrl.amostras.filter(a=>isFieldVisible(ctrl.id,a.key)).map(a=>{
-        const rf = resolvedField(ctrl.id, a);
-        const last = lastValid(records, r=> r.amostras && r.amostras[a.key] ? r.amostras[a.key].brix : null);
-        const out = last!==null && rf.specMax!==undefined && Number(last) > rf.specMax;
-        return `${a.label}=${fmt(last)}${out?' [FORA DO PADRÃO, limite ≤'+fmt(rf.specMax)+']':''}`;
-      });
-      lines.push(`- ${ctrl.name}: ${parts.join(', ')}${freqTxt}`);
-    } else if(ctrl.category==='checklist'){
-      const last = records[records.length-1];
-      const pct = last && last._score!==null && last._score!==undefined ? Math.round(last._score*100) : null;
-      const naoItems = last && last.responses ? Object.entries(last.responses).filter(([k,v])=>v==='Não'||v==='Não Aderente').map(([k])=>k) : [];
-      lines.push(`- ${ctrl.name}: conformidade ${pct!==null?pct+'%':'—'}${naoItems.length?' | itens não conformes: '+naoItems.slice(0,5).join('; '):''}${freqTxt}`);
-    } else if(ctrl.category==='log'){
-      const last = records[records.length-1];
-      const done = last && last.checks ? ctrl.items.filter(it=>last.checks[it]).length : 0;
-      lines.push(`- ${ctrl.name}: ${done}/${ctrl.items.length} itens concluídos na última limpeza${freqTxt}`);
-    }
-  });
-
-  if(KNOWLEDGE_BASE.length>0){
-    lines.push('');
-    lines.push('=== BASE DE CONHECIMENTO CADASTRADA (planos de ação por desvio) ===');
-    KNOWLEDGE_BASE.forEach(item=>{
-      const ctrl = CONTROLS.find(c=>c.id===item.ctrlId);
-      lines.push(`- [${ctrl?ctrl.name:'Geral'}] ${item.title}: ${item.content}`);
+  const section = p => `
+    <div class="section-label">${esc(p.name)} <span style="font-weight:600;text-transform:none;letter-spacing:0;">— SP ${fmt(CFG.points[p.key].setpoint)} · faixa ${fmt(rangeMin(p))} – ${fmt(rangeMax(p))}</span></div>
+    <div class="fields-grid">
+      <div class="field num-field">
+        <label><span>${esc(p.procLabel)} <span class="req">*</span></span><span class="spec">valor no momento da coleta</span></label>
+        <input type="text" inputmode="decimal" autocomplete="off" id="f-${p.proc}" placeholder="ex: ${fmt(CFG.points[p.key].setpoint)}">
+      </div>
+      <div class="field num-field">
+        <label><span>${esc(p.bancLabel)} <span class="req">*</span></span><span class="spec">peagâmetro de bancada</span></label>
+        <input type="text" inputmode="decimal" autocomplete="off" id="f-${p.banc}" placeholder="ex: ${fmt(CFG.points[p.key].setpoint)}">
+      </div>
+    </div>`;
+  body.innerHTML = `
+    <div class="meta-row">
+      <div class="field"><label>Data</label><input type="date" id="f-date" value="${todayStr(now)}"></div>
+      <div class="field"><label>Operador</label><input type="text" id="f-operador" value="${esc(lsGet('ph_operador')||'')}" placeholder="Seu nome" autocomplete="name"></div>
+      <div class="field"><label>Hora da coleta</label><input type="time" id="f-hora-coleta" value="${hhmm(now)}"></div>
+      <div class="field"><label>Hora da medição</label><input type="time" id="f-hora-medicao" value="${hhmm(now)}"></div>
+      <div class="field"><label>Hora de inclusão (automática)</label><input type="text" id="f-hora-inclusao" value="${hhmm(now)}" disabled></div>
+    </div>
+    <div class="field" style="margin-bottom:14px;">
+      <label>Peagâmetro de bancada utilizado</label>
+      <div class="seg" id="f-origem">
+        <button type="button" data-v="lab" class="${origem==='lab'?'sel-ok':''}">Laboratório</button>
+        <button type="button" data-v="instr" class="${origem==='instr'?'sel-ok':''}">Instrumentação</button>
+      </div>
+    </div>
+    ${section(POINTS[0])}
+    ${section(POINTS[1])}
+    <div class="field" style="margin-top:12px;"><label>Observação (opcional)</label><input type="text" id="f-obs" placeholder="Ex.: peagâmetro de processo será aferido"></div>
+    <div class="delta-info" id="f-delta-info">Preencha os valores para ver a diferença (Δ) entre bancada e processo.</div>
+    <div class="sticky-save-bar">
+      <button class="btn-primary" id="btn-save">Salvar comparativo</button>
+      <span class="save-msg" id="save-msg">✓ Salvo</span>
+    </div>`;
+  const keys = [];
+  POINTS.forEach(p=>{ keys.push(p.proc, p.banc); });
+  const readVals = ()=>{
+    const v = {};
+    keys.forEach(k=>{ v[k] = parseNum($('#f-'+k, body).value); });
+    return v;
+  };
+  const refresh = ()=>{
+    const v = readVals();
+    POINTS.forEach(p=>{
+      [p.proc, p.banc].forEach(k=> $('#f-'+k, body).classList.toggle('out-of-spec', isNum(v[k]) && isOutPh(v[k], p)));
     });
-  }
-
-  return lines.join('\n').slice(0, 12000); // limite de segurança de tamanho de contexto
-}
-
-/* =========================================================================
-   CHAT COM O ASSISTENTE (chamada direta à API do Claude, via chave configurada acima)
-   ========================================================================= */
-let AI_CHAT_HISTORY = []; // {role:'user'|'assistant', content:string}
-let AI_BUSY = false;
-
-const AI_SUGGESTIONS = [
-  'Resumo do turno atual',
-  'Quais indicadores estão fora do padrão agora?',
-  'Como estamos na aderência à frequência de digitação?',
-  'Plano de ação para o desvio mais crítico agora',
-];
-
-function aiSystemPrompt(){
-  return `Você é um assistente de processo industrial para uma usina de açúcar e etanol, integrado a um painel de controles de processo operado por operadores e gestores. Responda sempre em português do Brasil, de forma direta e prática, adequada para leitura rápida no celular por operadores durante o turno.
-
-Use o SNAPSHOT DE PROCESSO abaixo como sua única fonte de dados factuais — não invente valores.
-
-Quando o usuário pedir orientação sobre um desvio (indicador fora do padrão), verifique se há uma entrada correspondente na BASE DE CONHECIMENTO fornecida no snapshot e baseie sua resposta nela. Se não houver entrada cadastrada para aquele desvio específico, diga isso claramente e ofereça uma sugestão geral de boas práticas de engenharia de processo, deixando claro que é uma sugestão genérica (não um procedimento oficial da usina) e recomende que a gestão cadastre um plano de ação formal na Base de Conhecimento para esse caso.
-
-Seja conciso — a resposta será exibida em uma caixa de chat pequena e também pode ser lida em voz alta. Use no máximo ~180 palavras, com marcadores curtos quando fizer sentido. Não repita o snapshot inteiro na resposta.
-
-SNAPSHOT DE PROCESSO ATUAL:
-${buildProcessSnapshotText()}`;
-}
-
-async function callClaudeAPI(userMessage){
-  const messages = AI_CHAT_HISTORY
-    .filter(m=>m.role==='user'||m.role==='assistant')
-    .map(m=>({role:m.role, content:m.content}))
-    .concat([{role:'user', content:userMessage}]);
-
-  const response = await fetch('https://api.anthropic.com/v1/messages', {
-    method:'POST',
-    headers: anthropicHeaders(),
-    body: JSON.stringify({
-      model: 'claude-sonnet-4-6',
-      max_tokens: 1000,
-      system: aiSystemPrompt(),
-      messages,
-    }),
+    const parts = [];
+    POINTS.forEach(p=>{
+      const d = deltaOf(v, p), b = biasOf(v, p);
+      if(isNum(d)) parts.push(`Δ ${esc(p.name)} (bancada − processo): <b class="${isOutDelta(d,p)?'bad':''}">${fmtSigned(b)}</b>${isOutDelta(d,p)?' <span class="bad">(acima de '+fmt(CFG.deltaMax[p.key])+')</span>':''}`);
+    });
+    $('#f-delta-info', body).innerHTML = parts.length ? parts.join('<br>') : 'Preencha os valores para ver a diferença (Δ) entre bancada e processo.';
+  };
+  keys.forEach(k=> $('#f-'+k, body).addEventListener('input', refresh));
+  body.querySelectorAll('#f-origem button').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      lsSet('ph_origem', b.getAttribute('data-v'));
+      body.querySelectorAll('#f-origem button').forEach(x=>x.className = x===b ? 'sel-ok' : '');
+    });
   });
-  if(!response.ok){
-    throw new Error('Falha na chamada da API (status '+response.status+')');
-  }
-  const data = await response.json();
-  const textBlocks = (data.content||[]).filter(b=>b.type==='text').map(b=>b.text);
-  return textBlocks.join('\n').trim() || '(sem resposta de texto)';
-}
+  if(clockTimer) clearInterval(clockTimer);
+  clockTimer = setInterval(()=>{ const e=$('#f-hora-inclusao'); if(e) e.value = hhmm(); }, 20000);
 
-function renderChat(){
-  const scroll = document.getElementById('ai-chat-scroll');
-  if(AI_CHAT_HISTORY.length===0){
-    scroll.innerHTML = `<div class="ai-msg system-note">Pergunte algo sobre o processo — ex: "resumo do turno" ou "o que fazer se o pH do xarope estiver alto?".</div>`;
-  } else {
-    scroll.innerHTML = AI_CHAT_HISTORY.map(m=>{
-      if(m.role==='error') return `<div class="ai-msg error">${m.content}</div>`;
-      const speakBtn = m.role==='assistant' ? `<button class="ai-speak-btn" data-speak="${encodeURIComponent(m.content)}">🔊 ouvir resposta</button>` : '';
-      return `<div class="ai-msg ${m.role}">${escapeHtml(m.content)}${speakBtn?'<br>'+speakBtn:''}</div>`;
-    }).join('');
-  }
-  if(AI_BUSY){
-    scroll.innerHTML += `<div class="ai-typing" id="ai-typing-indicator">Claude está analisando os dados do processo…</div>`;
-  }
-  scroll.scrollTop = scroll.scrollHeight;
-
-  scroll.querySelectorAll('[data-speak]').forEach(btn=>{
-    btn.addEventListener('click', ()=> speakText(decodeURIComponent(btn.dataset.speak)));
-  });
-}
-function escapeHtml(s){
-  const d = document.createElement('div');
-  d.textContent = s;
-  return d.innerHTML;
-}
-
-function renderAiSuggestions(){
-  const row = document.getElementById('ai-suggest-row');
-  row.innerHTML = AI_SUGGESTIONS.map(s=>`<button class="ai-suggest-chip" data-suggest="${escapeHtml(s)}">${s}</button>`).join('');
-  row.querySelectorAll('[data-suggest]').forEach(btn=>{
-    btn.addEventListener('click', ()=> sendAiMessage(btn.dataset.suggest));
+  $('#btn-save', body).addEventListener('click', async ()=>{
+    const btn = $('#btn-save', body);
+    const op = $('#f-operador', body).value.trim();
+    const date = $('#f-date', body).value, hc = $('#f-hora-coleta', body).value, hm = $('#f-hora-medicao', body).value;
+    const orig = lsGet('ph_origem')==='instr' ? 'instr' : 'lab';
+    const v = readVals();
+    const bad = [];
+    if(!op) bad.push('informe o operador');
+    if(!date || !hc) bad.push('informe data e hora da coleta');
+    POINTS.forEach(p=>{
+      [[p.proc,p.procLabel],[p.banc,p.bancLabel]].forEach(([k,l])=>{
+        const val = v[k];
+        if(val===null) bad.push(`preencha ${p.name}: ${l}`);
+        else if(Number.isNaN(val) || val<0 || val>14) bad.push(`${p.name}: ${l} — valor inválido (use 0 a 14)`);
+      });
+    });
+    if(bad.length){ alert('Não foi possível salvar:\n• ' + bad.join('\n• ')); return; }
+    const ts = tsFrom(date, hc);
+    const rec = {
+      _id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+      _date: date, _hora_coleta: hc, _hora_medicao: hm || null, _hora_inclusao: hhmm(),
+      _ts: ts, _inclusao_ts: Date.now(), _turno: turnoForTs(ts), _origem: orig, _operador: op,
+      observacao: $('#f-obs', body).value.trim(),
+    };
+    keys.forEach(k=>{ rec[k] = v[k]; });
+    btn.disabled = true;
+    const ok = await appendRecords([rec]);
+    btn.disabled = false;
+    if(!ok){ alert('Erro ao salvar. Verifique a conexão e tente novamente.'); return; }
+    lsSet('ph_operador', op);
+    renderForm();
+    const m2 = $('#save-msg'); if(m2){ m2.classList.add('show'); setTimeout(()=>m2.classList.remove('show'), 2500); }
   });
 }
 
-async function sendAiMessage(text){
-  text = (text||'').trim();
-  if(!text || AI_BUSY) return;
-  if(!AI_KEY_OK){
-    AI_CHAT_HISTORY.push({role:'user', content:text});
-    AI_CHAT_HISTORY.push({role:'error', content:'Chave da API da Anthropic não configurada neste site — veja a tela de configuração inicial.'});
-    renderChat();
-    return;
-  }
-  AI_CHAT_HISTORY.push({role:'user', content:text});
-  AI_BUSY = true;
-  document.getElementById('ai-send-btn').disabled = true;
-  renderChat();
-  try{
-    const reply = await callClaudeAPI(text);
-    AI_CHAT_HISTORY.push({role:'assistant', content:reply});
-  }catch(e){
-    console.error(e);
-    AI_CHAT_HISTORY.push({role:'error', content:'Não foi possível obter resposta do assistente agora. Verifique a conexão e tente novamente.'});
-  }
-  AI_BUSY = false;
-  document.getElementById('ai-send-btn').disabled = false;
-  renderChat();
-}
-
-function renderAiTab(){
-  renderChat();
-  renderAiSuggestions();
-  renderKbSelect();
-  renderKbList();
-}
-
-document.getElementById('ai-send-btn').addEventListener('click', ()=>{
-  const inp = document.getElementById('ai-input');
-  const text = inp.value;
-  inp.value = '';
-  inp.style.height = 'auto';
-  sendAiMessage(text);
-});
-document.getElementById('ai-input').addEventListener('keydown', (e)=>{
-  if(e.key==='Enter' && !e.shiftKey){
-    e.preventDefault();
-    document.getElementById('ai-send-btn').click();
-  }
-});
-document.getElementById('ai-input').addEventListener('input', function(){
-  this.style.height = 'auto';
-  this.style.height = Math.min(this.scrollHeight, 120) + 'px';
-});
-
-/* =========================================================================
-   VOZ — entrada (reconhecimento de fala) e saída (síntese de fala)
-   ========================================================================= */
-function speakText(text){
-  if(!('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
-  const utter = new SpeechSynthesisUtterance(text);
-  utter.lang = 'pt-BR';
-  window.speechSynthesis.speak(utter);
-}
-
-(function setupSpeechRecognition(){
-  const micBtn = document.getElementById('ai-mic-btn');
-  const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if(!SpeechRecognitionCtor){
-    micBtn.disabled = true;
-    micBtn.title = 'Reconhecimento de voz não suportado neste navegador';
-    return;
-  }
-  const recognition = new SpeechRecognitionCtor();
-  recognition.lang = 'pt-BR';
-  recognition.interimResults = false;
-  recognition.maxAlternatives = 1;
-  let listening = false;
-
-  micBtn.addEventListener('click', ()=>{
-    if(listening){ recognition.stop(); return; }
-    try{ recognition.start(); }catch(e){ /* já iniciado */ }
+/* ---------- render: configurações ---------- */
+function renderConfig(){
+  const set = (id, v)=>{ $('#'+id).value = String(v).replace('.',','); };
+  POINTS.forEach(p=>{
+    set('cfg-sp-'+p.key, CFG.points[p.key].setpoint); set('cfg-tol-'+p.key, CFG.points[p.key].tol); set('cfg-dmax-'+p.key, CFG.deltaMax[p.key]);
   });
-  recognition.addEventListener('start', ()=>{ listening = true; micBtn.classList.add('listening'); });
-  recognition.addEventListener('end', ()=>{ listening = false; micBtn.classList.remove('listening'); });
-  recognition.addEventListener('error', ()=>{ listening = false; micBtn.classList.remove('listening'); });
-  recognition.addEventListener('result', (event)=>{
-    const transcript = event.results[0][0].transcript;
-    const inp = document.getElementById('ai-input');
-    inp.value = (inp.value ? inp.value+' ' : '') + transcript;
-    inp.dispatchEvent(new Event('input'));
+  set('cfg-freq', CFG.freqHours); set('cfg-lab', CFG.labPerShift); set('cfg-tolmin', CFG.toleranceMin);
+  updateCfgInfo();
+}
+function readCfgInputs(){
+  const g = id => parseNum($('#'+id).value);
+  const c = { points:{}, deltaMax:{}, freqHours:g('cfg-freq'), labPerShift:g('cfg-lab'), toleranceMin:g('cfg-tolmin') };
+  POINTS.forEach(p=>{
+    c.points[p.key] = { setpoint:g('cfg-sp-'+p.key), tol:g('cfg-tol-'+p.key) };
+    c.deltaMax[p.key] = g('cfg-dmax-'+p.key);
   });
-})();
+  return c;
+}
+function updateCfgInfo(){
+  const c = readCfgInputs();
+  POINTS.forEach(p=>{
+    const x = c.points[p.key];
+    $('#cfg-range-'+p.key).textContent = (isNum(x.setpoint) && isNum(x.tol)) ? `Faixa de controle resultante: ${fmt(x.setpoint-x.tol)} a ${fmt(x.setpoint+x.tol)}.` : '';
+  });
+  if(!isNum(c.freqHours) || c.freqHours<=0 || !isNum(c.labPerShift)){ $('#cfg-slots-info').textContent=''; return; }
+  let excess = false;
+  const parts = ['A','B','C'].map(t=>{
+    const n = expectedSlots(t, c.freqHours);
+    if(c.labPerShift > n) excess = true;
+    const lab = Math.min(c.labPerShift, n);
+    return `Turno ${t}: <b>${n}</b> comparativos (${lab} na bancada do laboratório + ${n-lab} na bancada da instrumentação)`;
+  });
+  $('#cfg-slots-info').innerHTML = 'Com essa frequência, o esperado por turno é:<br>' + parts.join('<br>') +
+    (excess ? '<br><span class="bad">Atenção: a meta do laboratório é maior que o total de comparativos esperados no turno.</span>' : '');
+}
+async function onSaveConfig(){
+  const c = readCfgInputs();
+  const bad = [];
+  POINTS.forEach(p=>{
+    const x = c.points[p.key];
+    if(!isNum(x.setpoint) || x.setpoint<0 || x.setpoint>14) bad.push(p.name+': setpoint inválido');
+    if(!isNum(x.tol) || x.tol<=0) bad.push(p.name+': tolerância deve ser maior que zero');
+    if(!isNum(c.deltaMax[p.key]) || c.deltaMax[p.key]<0) bad.push(p.name+': Δ máximo inválido');
+  });
+  if(!isNum(c.freqHours) || c.freqHours<=0) bad.push('Frequência deve ser maior que zero');
+  if(!isNum(c.labPerShift) || c.labPerShift<0 || c.labPerShift%1!==0) bad.push('Análises do laboratório deve ser um número inteiro (0 ou mais)');
+  if(!isNum(c.toleranceMin) || c.toleranceMin<0) bad.push('Tolerância de horário inválida');
+  if(bad.length){ alert('Corrija antes de salvar:\n• ' + bad.join('\n• ')); return; }
+  CFG = c;
+  const ok = await saveConfig();
+  if(!ok){ alert('Erro ao salvar as configurações. Verifique a conexão.'); return; }
+  const m = $('#cfg-msg'); m.classList.add('show'); setTimeout(()=>m.classList.remove('show'), 2500);
+  renderResumo(); renderHistory(); updateCfgInfo();
+}
 
+/* ---------- dados de exemplo ---------- */
+function gauss(){ return (Math.random()+Math.random()+Math.random()+Math.random()-2)/0.58; }
+async function seedDemo(){
+  if(!confirm('Carregar ~7 dias de dados fictícios? (eles se somam aos lançamentos existentes)')) return;
+  const ops = ['Carlos Silva','Maria Souza','João Pereira','Ana Costa'];
+  const recs = [];
+  const now = Date.now();
+  ['A','B','C'].forEach(t=>{
+    recentShiftInstances(t, now, 7).forEach(inst=>{
+      const N = expectedSlots(t), labQ = Math.min(CFG.labPerShift, N), wLen = (inst.end-inst.start)/N;
+      for(let w=0; w<N; w++){
+        if(Math.random()<0.1) continue;
+        const ts = Math.round(inst.start + w*wLen + wLen*0.35 + (Math.random()-0.5)*20*60000);
+        if(ts>now) continue;
+        const origem = w<labQ ? 'lab' : 'instr';
+        const bias = origem==='lab' ? 0.02 : -0.03;
+        const d = new Date(ts);
+        const rec = {
+          _id: ts.toString(36)+Math.random().toString(36).slice(2,6),
+          _date: todayStr(d), _hora_coleta: hhmm(d), _hora_medicao: hhmm(new Date(ts+6*60000)), _hora_inclusao: hhmm(new Date(ts+9*60000)),
+          _ts: ts, _inclusao_ts: ts+9*60000, _turno: turnoForTs(ts), _origem: origem, _operador: ops[Math.floor(Math.random()*ops.length)],
+          observacao: '',
+        };
+        POINTS.forEach(p=>{
+          const proc = CFG.points[p.key].setpoint + gauss()*0.08;
+          rec[p.proc] = +proc.toFixed(2);
+          rec[p.banc] = +(proc + bias + gauss()*0.07).toFixed(2);
+        });
+        recs.push(rec);
+      }
+    });
+  });
+  const ok = await appendRecords(recs);
+  alert(ok ? recs.length + ' registros fictícios carregados.' : 'Erro ao carregar dados de exemplo.');
+}
+async function clearAll(){
+  if(!confirm('Apagar TODOS os lançamentos de pH? Essa ação não pode ser desfeita.')) return;
+  const ok = await clearRecords();
+  if(!ok) alert('Erro ao apagar. Verifique a conexão.');
+}
+
+/* ---------- navegação ---------- */
 function switchTab(tab){
-  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
-  document.getElementById('tab-resumo').classList.toggle('hidden', tab!=='resumo');
-  document.getElementById('tab-ph').classList.toggle('hidden', tab!=='ph');
-  document.getElementById('tab-limpeza').classList.toggle('hidden', tab!=='limpeza');
-  document.getElementById('tab-controles').classList.toggle('hidden', tab!=='controles');
-  document.getElementById('tab-config').classList.toggle('hidden', tab!=='config');
-  document.getElementById('tab-ai').classList.toggle('hidden', tab!=='ai');
-  if(tab==='ph') renderPhTab();
-  if(tab==='limpeza'){ renderLimpezaNav(); renderLimpezaPanel(); }
-  if(tab==='config') renderConfigTab();
-  if(tab==='ai') renderAiTab();
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b=> b.classList.toggle('active', b.getAttribute('data-tab')===tab));
+  ['resumo','lancar','config'].forEach(t=> $('#tab-'+t).classList.toggle('hidden', t!==tab));
+  if(tab==='lancar') renderForm();
+  if(tab==='config') renderConfig();
+  if(tab==='resumo') renderResumo();
+  window.scrollTo(0,0);
 }
-document.querySelectorAll('.tab-btn').forEach(b=>{
-  b.addEventListener('click', ()=>switchTab(b.dataset.tab));
-});
 
-/* =========================================================================
-   INIT
-   ========================================================================= */
-(async function init(){
-  if(!CONFIG_OK){
-    const issues = [];
-    if(FIREBASE_CONFIG.apiKey === 'SUA_API_KEY_AQUI') issues.push('Firebase: objeto FIREBASE_CONFIG ainda está com os valores de exemplo.');
-    document.getElementById('setup-issues').innerHTML = issues.map(i=>`⚠️ ${i}`).join('<br>');
-    document.getElementById('setup-banner').classList.remove('hidden');
-    document.getElementById('app-root').classList.add('hidden');
+async function init(){
+  if(!CONFIG_OK || !db){
+    $('#setup-banner').classList.remove('hidden');
+    $('#setup-issues').textContent = !CONFIG_OK ? 'config.js não encontrado ou ainda com os valores de exemplo.' : 'Não foi possível iniciar o Firebase — confira os valores do config.js.';
     return;
   }
-  document.getElementById('setup-banner').classList.add('hidden');
-  document.getElementById('app-root').classList.remove('hidden');
-
-  if(!AI_KEY_OK){
-    console.warn('ANTHROPIC_API_KEY não configurada — Assistente de IA e OCR por foto ficarão indisponíveis até ser preenchida.');
-  }
-
-  await loadAll();
-  await loadConfigVisibility();
-  await loadKnowledgeBase();
-
-  const totalRegistros = CONTROLS.reduce((sum,c)=> sum + ((DATA[c.id]||[]).length), 0);
-  if(totalRegistros === 0){
-    await seedDemoData();
-  }
-
-  renderResumo();
-  renderNav();
-  renderCtrlPanel();
-
-  document.getElementById('btn-seed-demo').addEventListener('click', async ()=>{
-    document.getElementById('btn-seed-demo').textContent = 'Carregando…';
-    await seedDemoData();
-    renderResumo();
-    renderCtrlPanel();
-    document.getElementById('btn-seed-demo').textContent = 'Carregar dados de exemplo';
-  });
-  document.getElementById('btn-clear-all').addEventListener('click', async ()=>{
-    if(!confirm('Isso apaga TODOS os registros de TODOS os controles (dados de exemplo ou reais) deste painel compartilhado. Confirma?')) return;
-    await clearAllData();
-    renderResumo();
-    renderCtrlPanel();
-  });
-})();
+  $('#app-root').classList.remove('hidden');
+  document.querySelectorAll('.tab-btn').forEach(b=> b.addEventListener('click', ()=> switchTab(b.getAttribute('data-tab'))));
+  $('#period-sel').addEventListener('change', e=>{ periodDays = Number(e.target.value); renderResumo(); });
+  ['cfg-sp-pre','cfg-tol-pre','cfg-sp-dos','cfg-tol-dos','cfg-freq','cfg-lab','cfg-tolmin'].forEach(id=> $('#'+id).addEventListener('input', updateCfgInfo));
+  $('#cfg-save').addEventListener('click', onSaveConfig);
+  $('#btn-seed-demo').addEventListener('click', seedDemo);
+  $('#btn-clear-all').addEventListener('click', clearAll);
+  renderTopbar();
+  await loadConfig();
+  renderResumo(); renderHistory();
+  subscribeRecords();
+  setInterval(()=>{ if(currentTab==='resumo') renderResumo(); }, 5*60000);
+}
+init();
 </script>
-</div>
 </body>
 </html>
