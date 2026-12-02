@@ -337,6 +337,7 @@
   .delta-info b{color:var(--text);}
   .delta-info .bad{color:var(--red);font-weight:800;}
   .only-m{display:none;font-size:13px;color:var(--muted);font-weight:400;}
+  .cal-info{font-size:15px;color:var(--muted);margin:2px 0 8px;padding:0 4px;}
   .legend-box{background:var(--panel);border:1px solid var(--line);padding:12px 14px;margin-top:14px;}
   .legend-box h3{margin:0 0 8px;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:800;}
   .legend-row{font-size:14px;line-height:1.55;padding:4px 0;display:block;}
@@ -535,6 +536,7 @@ service cloud.firestore {
     </div>
     <div id="pt-pre"></div>
     <div id="pt-dos"></div>
+    <div id="pt-cal"></div>
     <div class="band-title">Aderência de digitação por turno <small id="adh-sub"></small></div>
     <div id="ph-adh"></div>
     <div id="status-footer" class="status-footer"></div>
@@ -549,20 +551,25 @@ service cloud.firestore {
         <b style="color:#c48a00;">amarelo = de 60% a 90%</b> ·
         <b style="color:#d4160d;">vermelho = abaixo de 60%</b> ·
         <b style="color:#8a8f8c;">— = sem dados suficientes</b></div>
+      <div class="legend-row"><b>Leite de cal</b>: 1 verificação por turno, mais uma a cada troca de cuba. A linha “digitação %” indica em quantos turnos houve ao menos uma verificação.</div>
       <div class="legend-row"><b>Δ</b>: diferença absoluta entre o pH da bancada e o do processo. <b>Viés</b>: média de (bancada − processo); positivo = bancada lê acima do processo.</div>
     </div>
   </section>
 
   <!-- ================= LANÇAR ================= -->
   <section id="tab-lancar" class="hidden">
+    <div class="seg" id="lancar-switch" style="margin-bottom:12px;">
+      <button type="button" data-m="ph">pH (bancada × processo)</button>
+      <button type="button" data-m="cal">Leite de cal (°Bé)</button>
+    </div>
     <div class="panel">
-      <h2>Registrar comparativo de pH</h2>
-      <div class="sub">Informe o pH indicado pelo peagâmetro de processo no momento da coleta e o pH medido na bancada. A hora de inclusão é registrada automaticamente.</div>
+      <h2 id="lancar-title"></h2>
+      <div class="sub" id="lancar-sub"></div>
       <div id="ph-form-body"></div>
     </div>
     <div class="panel" style="margin-top:14px;padding-bottom:16px;">
       <h2>Últimos lançamentos</h2>
-      <div class="sub">Os 40 registros mais recentes. Em vermelho: fora da faixa ou Δ acima do máximo.</div>
+      <div class="sub" id="lancar-hist-sub"></div>
       <div id="ph-history"></div>
     </div>
   </section>
@@ -592,6 +599,12 @@ service cloud.firestore {
         <div class="field"><label>Análises do laboratório por turno</label><input type="text" inputmode="numeric" id="cfg-lab"></div>
         <div class="field"><label>Tolerância de horário (minutos)</label><input type="text" inputmode="numeric" id="cfg-tolmin"></div>
       </div>
+      <div class="section-label" style="margin-top:20px;">Leite de cal — grau Baumé</div>
+      <div class="cfg-grid">
+        <div class="field"><label>Setpoint (SP) em °Bé</label><input type="text" inputmode="decimal" id="cfg-sp-cal"></div>
+        <div class="field"><label>Tolerância ± (°Bé)</label><input type="text" inputmode="decimal" id="cfg-tol-cal"></div>
+      </div>
+      <div class="cfg-note" id="cfg-range-cal"></div>
       <div class="delta-info" id="cfg-slots-info"></div>
       <div class="btn-row">
         <button class="btn-primary" id="cfg-save">Salvar configurações</button>
@@ -600,7 +613,7 @@ service cloud.firestore {
     </div>
     <div class="panel" style="margin-top:14px;padding-bottom:16px;">
       <h2>Dados de teste</h2>
-      <div class="sub">Carregue dados fictícios dos últimos 7 dias para testar o painel, ou apague todos os lançamentos.</div>
+      <div class="sub">Carregue dados fictícios dos últimos 7 dias (pH e leite de cal) para testar o painel, ou apague todos os lançamentos.</div>
       <div class="btn-row" style="margin-top:0;">
         <button class="btn-secondary" id="btn-seed-demo">Carregar dados de exemplo</button>
         <button class="btn-secondary" id="btn-clear-all">Apagar todos os lançamentos</button>
@@ -630,6 +643,7 @@ if(CONFIG_OK){
 
 const REC_COL = 'records', REC_DOC = 'ph_comparativo';
 const CFG_COL = 'app_config', CFG_DOC = 'ph_comparativo';
+const REC_DOC_CAL = 'leite_cal';
 
 /* ---------- modelo ----------
    Dois pontos de processo: pré-caleado (peagâmetro de processo) e dosado (Inovatronic).
@@ -648,10 +662,13 @@ const BENCHES = [
 const DEFAULT_CFG = {
   points:  { pre:{ setpoint:6.5, tol:0.2 }, dos:{ setpoint:7.3, tol:0.3 } },
   deltaMax:{ pre:0.30, dos:0.30 },
+  cal:{ setpoint:8, tol:0.5 },
   freqHours:2, labPerShift:3, toleranceMin:30,
 };
 let CFG = JSON.parse(JSON.stringify(DEFAULT_CFG));
 let DATA = [];
+let DATA_CAL = [];
+let lancarMode = 'ph';
 let periodDays = 3;
 let currentTab = 'resumo';
 let connState = 'connecting';
@@ -711,6 +728,7 @@ async function loadConfig(){
         ...DEFAULT_CFG, ...d,
         points: { pre:{...DEFAULT_CFG.points.pre, ...((d.points||{}).pre||{})}, dos:{...DEFAULT_CFG.points.dos, ...((d.points||{}).dos||{})} },
         deltaMax: { ...DEFAULT_CFG.deltaMax, ...(d.deltaMax||{}) },
+        cal: { ...DEFAULT_CFG.cal, ...(d.cal||{}) },
       };
     }
   }catch(e){ console.error('loadConfig', e); }
@@ -720,37 +738,41 @@ async function saveConfig(){
   try{ await db.collection(CFG_COL).doc(CFG_DOC).set(CFG); return true; }
   catch(e){ console.error('saveConfig', e); return false; }
 }
-async function appendRecords(recs){
+async function appendRecords(recs, doc){
   if(!db) return false;
   try{
-    await db.collection(REC_COL).doc(REC_DOC).set({ items: firebase.firestore.FieldValue.arrayUnion(...recs) }, { merge:true });
+    await db.collection(REC_COL).doc(doc||REC_DOC).set({ items: firebase.firestore.FieldValue.arrayUnion(...recs) }, { merge:true });
     return true;
   }catch(e){ console.error('appendRecords', e); return false; }
 }
-async function removeRecord(rec){
+async function removeRecord(rec, doc){
   if(!db) return false;
   try{
-    await db.collection(REC_COL).doc(REC_DOC).set({ items: firebase.firestore.FieldValue.arrayRemove(rec) }, { merge:true });
+    await db.collection(REC_COL).doc(doc||REC_DOC).set({ items: firebase.firestore.FieldValue.arrayRemove(rec) }, { merge:true });
     return true;
   }catch(e){ console.error('removeRecord', e); return false; }
 }
-async function clearRecords(){
+async function clearRecords(doc){
   if(!db) return false;
-  try{ await db.collection(REC_COL).doc(REC_DOC).set({ items: [] }); return true; }
+  try{ await db.collection(REC_COL).doc(doc||REC_DOC).set({ items: [] }); return true; }
   catch(e){ console.error('clearRecords', e); return false; }
 }
-function subscribeRecords(){
-  if(!db) return;
-  db.collection(REC_COL).doc(REC_DOC).onSnapshot(snap=>{
+function subscribeDoc(doc, setter){
+  db.collection(REC_COL).doc(doc).onSnapshot(snap=>{
     const d = snap.exists ? snap.data() : null;
-    DATA = (d && Array.isArray(d.items)) ? d.items.slice().sort((a,b)=>(a._ts||0)-(b._ts||0)) : [];
+    setter((d && Array.isArray(d.items)) ? d.items.slice().sort((a,b)=>(a._ts||0)-(b._ts||0)) : []);
     connState = 'ok';
     renderTopbar(); renderResumo(); renderHistory();
   }, err=>{
-    console.error('onSnapshot', err);
+    console.error('onSnapshot', doc, err);
     connState = 'error';
     renderTopbar();
   });
+}
+function subscribeRecords(){
+  if(!db) return;
+  subscribeDoc(REC_DOC, v=>{ DATA = v; });
+  subscribeDoc(REC_DOC_CAL, v=>{ DATA_CAL = v; });
 }
 
 /* ---------- turnos e aderência ---------- */
@@ -886,6 +908,7 @@ function renderResumo(){
   const comp = {}; ['A','B','C'].forEach(t=> comp[t] = shiftCompliance(t, DATA, now));
   const freq = { A:comp.A.pctWin, B:comp.B.pctWin, C:comp.C.pctWin };
   POINTS.forEach(p=> renderPoint(p, recs, freq));
+  renderCal();
   renderAdherence(comp);
   renderFooter(recs, comp);
 }
@@ -942,35 +965,37 @@ function markerSvg(shape, x, y, c){
   return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.8" fill="${c}"/>`;
 }
 function renderChart(p, recs, el, lg){
-  const pts = recs.slice(-60);
-  const series = [
+  drawChart(el, lg, recs, [
     { key:p.proc, name:p.seriesName, color:'#1c1c1c', shape:'circle' },
     { key:p.banc, name:'Bancada (medido)', color:'#e8720c', shape:'sq' },
-  ];
+  ], CFG.points[p.key].setpoint, rangeMin(p), rangeMax(p), v=>isOutPh(v,p), 2, 'Tendência de pH — '+p.name);
+}
+function drawChart(el, lg, recs, series, sp, rMin, rMax, outFn, dec, aria){
+  const pts = recs.slice(-60);
   if(!pts.length){ el.innerHTML = '<div class="no-data">Sem leituras no período selecionado.</div>'; lg.innerHTML=''; return; }
   const W=Math.max(300, Math.round(el.clientWidth||720)), H=W<500?260:250, L=W<500?46:48, R=14, T=14, B=36, FS=W<500?14:12.5;
   let t0 = pts[0]._ts, t1 = pts[pts.length-1]._ts; if(t1===t0) t1 = t0 + 3600000;
   const all = [];
   series.forEach(s=> pts.forEach(r=>{ if(isNum(r[s.key])) all.push(r[s.key]); }));
-  const lo = Math.min(rangeMin(p), ...all) - 0.1, hi = Math.max(rangeMax(p), ...all) + 0.1;
+  const pad = dec>=2 ? 0.1 : 0.3;
+  const lo = Math.min(rMin, ...all) - pad, hi = Math.max(rMax, ...all) + pad;
   const X = t => L + (t-t0)/(t1-t0)*(W-L-R);
   const Y = v => T + (hi-v)/(hi-lo)*(H-T-B);
-  const sp = CFG.points[p.key].setpoint;
-  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tendência de pH — ${esc(p.name)}">`;
-  svg += `<rect x="${L}" y="${Y(rangeMax(p)).toFixed(1)}" width="${W-L-R}" height="${(Y(rangeMin(p))-Y(rangeMax(p))).toFixed(1)}" fill="#1f8a4c" opacity=".12"/>`;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">`;
+  svg += `<rect x="${L}" y="${Y(rMax).toFixed(1)}" width="${W-L-R}" height="${(Y(rMin)-Y(rMax)).toFixed(1)}" fill="#1f8a4c" opacity=".12"/>`;
   for(let i=0;i<=5;i++){
     const v = lo + (hi-lo)*i/5, y = Y(v);
     svg += `<line x1="${L}" x2="${W-R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#d4d7d5" stroke-width="1"/>`;
-    svg += `<text x="${L-6}" y="${(y+3.5).toFixed(1)}" text-anchor="end" font-size="${FS}" fill="#6c716f">${fmt(v)}</text>`;
+    svg += `<text x="${L-6}" y="${(y+3.5).toFixed(1)}" text-anchor="end" font-size="${FS}" fill="#6c716f">${fmt(v,dec)}</text>`;
   }
   svg += `<line x1="${L}" x2="${W-R}" y1="${Y(sp).toFixed(1)}" y2="${Y(sp).toFixed(1)}" stroke="#1f8a4c" stroke-width="1.5" stroke-dasharray="6 4"/>`;
-  svg += `<text x="${L+4}" y="${(Y(sp)-4).toFixed(1)}" text-anchor="start" font-size="${FS}" fill="#1f8a4c" font-weight="700">SP ${fmt(sp)}</text>`;
+  svg += `<text x="${L+4}" y="${(Y(sp)-4).toFixed(1)}" text-anchor="start" font-size="${FS}" fill="#1f8a4c" font-weight="700">SP ${fmt(sp,dec)}</text>`;
   svg += `<text x="${L}" y="${H-10}" font-size="${FS}" fill="#6c716f">${fmtDT(t0)}</text>`;
   svg += `<text x="${W-R}" y="${H-10}" text-anchor="end" font-size="${FS}" fill="#6c716f">${fmtDT(t1)}</text>`;
   series.forEach(s=>{
     const sp2 = pts.filter(r=>isNum(r[s.key]));
     if(sp2.length>1) svg += `<polyline fill="none" stroke="${s.color}" stroke-width="1.5" opacity=".7" points="${sp2.map(r=>X(r._ts).toFixed(1)+','+Y(r[s.key]).toFixed(1)).join(' ')}"/>`;
-    sp2.forEach(r=>{ svg += markerSvg(s.shape, X(r._ts), Y(r[s.key]), isOutPh(r[s.key], p) ? '#e2231a' : s.color); });
+    sp2.forEach(r=>{ svg += markerSvg(s.shape, X(r._ts), Y(r[s.key]), outFn(r[s.key]) ? '#e2231a' : s.color); });
   });
   svg += '</svg>';
   el.innerHTML = svg;
@@ -1024,7 +1049,8 @@ function renderFooter(recs, comp){
 }
 
 /* ---------- render: histórico ---------- */
-function renderHistory(){
+function renderHistory(){ if(lancarMode==='cal') renderCalHistory(); else renderPhHistory(); }
+function renderPhHistory(){
   const el = $('#ph-history');
   if(!el) return;
   const rows = DATA.slice(-40).reverse();
@@ -1058,6 +1084,21 @@ function renderHistory(){
 /* ---------- render: formulário ---------- */
 let clockTimer = null;
 function renderForm(){
+  document.querySelectorAll('#lancar-switch button').forEach(b=> b.className = b.getAttribute('data-m')===lancarMode ? 'sel-ok' : '');
+  if(lancarMode==='cal'){
+    $('#lancar-title').textContent = 'Registrar leite de cal — grau Baumé';
+    $('#lancar-sub').textContent = 'Informe nível e grau Baumé (°Bé) das cubas 1 e 2 e do tanque 3. Lance 1 vez por turno e sempre que trocar de cuba. A hora de inclusão é automática.';
+    $('#lancar-hist-sub').textContent = 'Os 40 registros mais recentes. Em vermelho: grau fora da faixa de controle.';
+    renderCalForm();
+  }else{
+    $('#lancar-title').textContent = 'Registrar comparativo de pH';
+    $('#lancar-sub').textContent = 'Informe o pH indicado pelo peagâmetro de processo no momento da coleta e o pH medido na bancada. A hora de inclusão é registrada automaticamente.';
+    $('#lancar-hist-sub').textContent = 'Os 40 registros mais recentes. Em vermelho: fora da faixa ou Δ acima do máximo.';
+    renderPhForm();
+  }
+  renderHistory();
+}
+function renderPhForm(){
   const body = $('#ph-form-body');
   const origem = lsGet('ph_origem')==='instr' ? 'instr' : 'lab';
   const now = new Date();
@@ -1155,7 +1196,203 @@ function renderForm(){
     btn.disabled = false;
     if(!ok){ alert('Erro ao salvar. Verifique a conexão e tente novamente.'); return; }
     lsSet('ph_operador', op);
-    renderForm();
+    renderPhForm(); renderHistory();
+    const m2 = $('#save-msg'); if(m2){ m2.classList.add('show'); setTimeout(()=>m2.classList.remove('show'), 2500); }
+  });
+}
+
+
+/* =========================================================================
+   LEITE DE CAL — grau Baumé (cubas 1 e 2 + tanque 3)
+   ========================================================================= */
+const CAL_POINTS = [
+  { key:'c1', name:'Cuba 1',   nivel:'cal_c1_nivel', grau:'cal_c1_grau', color:'#1c1c1c', shape:'circle' },
+  { key:'c2', name:'Cuba 2',   nivel:'cal_c2_nivel', grau:'cal_c2_grau', color:'#e8720c', shape:'sq' },
+  { key:'t3', name:'Tanque 3', nivel:'cal_t3_nivel', grau:'cal_t3_grau', color:'#2f6fed', shape:'tri' },
+];
+function calMin(){ return CFG.cal.setpoint - CFG.cal.tol; }
+function calMax(){ return CFG.cal.setpoint + CFG.cal.tol; }
+function isOutCal(v){ return isNum(v) && (v < calMin()-1e-9 || v > calMax()+1e-9); }
+
+/** Aderência: houve ao menos 1 verificação em cada turno (a partir do primeiro lançamento). */
+function calCompliance(turno, records, nowMs){
+  const firstTs = records.length ? Math.min(...records.map(r=>r._ts)) : null;
+  const ratios = [];
+  if(firstTs===null) return null;
+  recentShiftInstances(turno, nowMs, periodDays).forEach(inst=>{
+    if(inst.end < firstTs) return;
+    if(Math.min(inst.end,nowMs) - inst.start < 5*60000) return;
+    const hit = records.some(r=> r._ts>=inst.start && r._ts<=inst.end);
+    if(hit || inst.end <= nowMs) ratios.push(hit?1:0);
+  });
+  return ratios.length ? Math.round(ratios.reduce((a,b)=>a+b,0)/ratios.length*100) : null;
+}
+function calRecords(){
+  const cutoff = Date.now() - periodDays*86400000;
+  return DATA_CAL.filter(r=> r._ts>=cutoff);
+}
+
+function renderCal(){
+  const root = $('#pt-cal');
+  if(!root) return;
+  const recs = calRecords();
+  const now = Date.now();
+  const freq = { A:calCompliance('A', DATA_CAL, now), B:calCompliance('B', DATA_CAL, now), C:calCompliance('C', DATA_CAL, now) };
+  let cards = '';
+  CAL_POINTS.forEach(c=>{
+    const get = r=>r[c.grau];
+    const st = statsOf(recs.map(get).filter(isNum));
+    const lw = lastWith(recs, get);
+    const ln = lastWith(recs, r=>r[c.nivel]);
+    cards += kpiCard({
+      caption: `${c.name} — grau Baumé (°Bé)`,
+      value: lw ? fmt(lw.v,1) : '—',
+      secondary: (ln ? `nível ${fmt(ln.v,0)} %<br>` : '') + (st ? `méd ${fmt(st.mean,1)}<br>mín ${fmt(st.min,1)}<br>máx ${fmt(st.max,1)}` : 'sem dados'),
+      out: lw ? isOutCal(lw.v) : false,
+      ta: { A:pctWithin(recs,get,isOutCal,'A'), B:pctWithin(recs,get,isOutCal,'B'), C:pctWithin(recs,get,isOutCal,'C') },
+      freq,
+    });
+  });
+  const last = DATA_CAL.length ? DATA_CAL[DATA_CAL.length-1] : null;
+  const info = last ? `Última verificação: ${fmtDT(last._ts)} · cuba em uso: ${esc(last._cuba_uso==='2'?'Cuba 2':'Cuba 1')} · ${last._motivo==='troca'?'troca de cuba':'rotina do turno'}` : 'Nenhuma verificação lançada ainda.';
+  root.innerHTML = `
+    <div class="band-title">Leite de cal — grau Baumé <small>SP ${fmt(CFG.cal.setpoint,1)} °Bé · faixa ${fmt(calMin(),1)} – ${fmt(calMax(),1)} · 1 verificação por turno + a cada troca de cuba</small></div>
+    <div class="cal-info">${info}</div>
+    <div class="ph-kpi-row">${cards}</div>
+    <div class="chart-box">
+      <h3>Tendência — grau Baumé do leite de cal</h3>
+      <div class="chart-area"></div>
+      <div class="chart-legend"></div>
+    </div>`;
+  drawChart($('.chart-area', root), $('.chart-legend', root), recs,
+    CAL_POINTS.map(c=>({ key:c.grau, name:c.name, color:c.color, shape:c.shape })),
+    CFG.cal.setpoint, calMin(), calMax(), isOutCal, 1, 'Tendência do grau Baumé do leite de cal');
+}
+
+function renderCalHistory(){
+  const el = $('#ph-history');
+  if(!el) return;
+  const rows = DATA_CAL.slice(-40).reverse();
+  if(!rows.length){ el.innerHTML = '<div class="no-data">Nenhum lançamento ainda.</div>'; return; }
+  const nv = (r,k)=> isNum(r[k]) ? `<td>${fmt(r[k],0)} %</td>` : '<td>—</td>';
+  const gr = (r,k)=> isNum(r[k]) ? `<td class="${isOutCal(r[k])?'out':''}">${fmt(r[k],1)}</td>` : '<td>—</td>';
+  el.innerHTML = `
+    <div class="table-wrap"><table>
+      <thead><tr><th>Data</th><th>Hora</th><th>Inclusão</th><th>Turno</th><th>Motivo</th><th>Cuba em uso</th><th>Operador</th>
+        <th>Cuba 1 nível</th><th>Cuba 1 °Bé</th><th>Cuba 2 nível</th><th>Cuba 2 °Bé</th><th>Tanque 3 nível</th><th>Tanque 3 °Bé</th><th>Obs.</th><th></th></tr></thead>
+      <tbody>${rows.map(r=>`
+        <tr><td>${esc((r._date||'').split('-').reverse().join('/'))}</td><td>${esc(r._hora_medicao||'—')}</td><td>${esc(r._hora_inclusao||'—')}</td>
+          <td>${esc(r._turno||'—')}</td><td>${r._motivo==='troca'?'Troca de cuba':'Rotina do turno'}</td><td>${r._cuba_uso==='2'?'Cuba 2':'Cuba 1'}</td><td>${esc(r._operador||'—')}</td>
+          ${nv(r,'cal_c1_nivel')}${gr(r,'cal_c1_grau')}${nv(r,'cal_c2_nivel')}${gr(r,'cal_c2_grau')}${nv(r,'cal_t3_nivel')}${gr(r,'cal_t3_grau')}
+          <td style="white-space:normal;max-width:200px;">${esc(r.observacao||'')}</td>
+          <td><button class="del-btn" data-del="${esc(r._id)}" title="Excluir lançamento">🗑</button></td></tr>`).join('')}
+      </tbody></table></div>`;
+  el.querySelectorAll('[data-del]').forEach(b=>{
+    b.addEventListener('click', async ()=>{
+      const rec = DATA_CAL.find(r=>r._id===b.getAttribute('data-del'));
+      if(!rec) return;
+      if(!confirm('Excluir este lançamento?')) return;
+      const ok = await removeRecord(rec, REC_DOC_CAL);
+      if(!ok) alert('Não foi possível excluir. Verifique a conexão.');
+    });
+  });
+}
+
+function renderCalForm(){
+  const body = $('#ph-form-body');
+  const now = new Date();
+  let motivo = 'turno';
+  let cuba = lsGet('cal_cuba')==='2' ? '2' : '1';
+  const section = c => `
+    <div class="section-label">${esc(c.name)}</div>
+    <div class="fields-grid">
+      <div class="field num-field">
+        <label><span>Nível <span class="req">*</span></span><span class="spec">em %</span></label>
+        <input type="text" inputmode="decimal" autocomplete="off" id="f-${c.nivel}" placeholder="ex: 70">
+      </div>
+      <div class="field num-field">
+        <label><span>Grau Baumé <span class="req">*</span></span><span class="spec">SP ${fmt(CFG.cal.setpoint,1)} · faixa ${fmt(calMin(),1)} – ${fmt(calMax(),1)} °Bé</span></label>
+        <input type="text" inputmode="decimal" autocomplete="off" id="f-${c.grau}" placeholder="ex: ${fmt(CFG.cal.setpoint,1)}">
+      </div>
+    </div>`;
+  body.innerHTML = `
+    <div class="meta-row">
+      <div class="field"><label>Data</label><input type="date" id="f-date" value="${todayStr(now)}"></div>
+      <div class="field"><label>Operador</label><input type="text" id="f-operador" value="${esc(lsGet('ph_operador')||'')}" placeholder="Seu nome" autocomplete="name"></div>
+      <div class="field"><label>Hora da medição</label><input type="time" id="f-hora-medicao" value="${hhmm(now)}"></div>
+      <div class="field"><label>Hora de inclusão (automática)</label><input type="text" id="f-hora-inclusao" value="${hhmm(now)}" disabled></div>
+    </div>
+    <div class="field" style="margin-bottom:14px;">
+      <label>Motivo da verificação</label>
+      <div class="seg" id="f-motivo">
+        <button type="button" data-v="turno" class="sel-ok">Rotina do turno</button>
+        <button type="button" data-v="troca">Troca de cuba</button>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:14px;">
+      <label>Cuba em uso agora</label>
+      <div class="seg" id="f-cuba">
+        <button type="button" data-v="1" class="${cuba==='1'?'sel-ok':''}">Cuba 1</button>
+        <button type="button" data-v="2" class="${cuba==='2'?'sel-ok':''}">Cuba 2</button>
+      </div>
+    </div>
+    ${CAL_POINTS.map(section).join('')}
+    <div class="field" style="margin-top:12px;"><label>Observação (opcional)</label><input type="text" id="f-obs" placeholder="Ex.: cuba 2 reabastecida"></div>
+    <div class="delta-info" id="f-delta-info">Preencha os valores para conferir se o grau está na faixa.</div>
+    <div class="sticky-save-bar">
+      <button class="btn-primary" id="btn-save">Salvar verificação</button>
+      <span class="save-msg" id="save-msg">✓ Salvo</span>
+    </div>`;
+  const keys = []; CAL_POINTS.forEach(c=>{ keys.push(c.nivel, c.grau); });
+  const readVals = ()=>{ const v={}; keys.forEach(k=>{ v[k]=parseNum($('#f-'+k, body).value); }); return v; };
+  const refresh = ()=>{
+    const v = readVals(); const parts = [];
+    CAL_POINTS.forEach(c=>{
+      const g = v[c.grau];
+      $('#f-'+c.grau, body).classList.toggle('out-of-spec', isNum(g) && isOutCal(g));
+      if(isNum(g) && isOutCal(g)) parts.push(`${esc(c.name)}: <b class="bad">${fmt(g,1)} °Bé</b> <span class="bad">— ${g>calMax()?'acima':'abaixo'} da faixa (${fmt(calMin(),1)} – ${fmt(calMax(),1)})</span>`);
+    });
+    $('#f-delta-info', body).innerHTML = parts.length ? parts.join('<br>') : 'Preencha os valores para conferir se o grau está na faixa.';
+  };
+  keys.forEach(k=> $('#f-'+k, body).addEventListener('input', refresh));
+  const wireSeg = (id, fn)=> body.querySelectorAll('#'+id+' button').forEach(b=> b.addEventListener('click', ()=>{
+    body.querySelectorAll('#'+id+' button').forEach(x=>x.className = x===b ? 'sel-ok' : '');
+    fn(b.getAttribute('data-v'));
+  }));
+  wireSeg('f-motivo', v=>{ motivo=v; });
+  wireSeg('f-cuba', v=>{ cuba=v; lsSet('cal_cuba', v); });
+  if(clockTimer) clearInterval(clockTimer);
+  clockTimer = setInterval(()=>{ const e=$('#f-hora-inclusao'); if(e) e.value = hhmm(); }, 20000);
+
+  $('#btn-save', body).addEventListener('click', async ()=>{
+    const btn = $('#btn-save', body);
+    const op = $('#f-operador', body).value.trim();
+    const date = $('#f-date', body).value, hm = $('#f-hora-medicao', body).value;
+    const v = readVals();
+    const bad = [];
+    if(!op) bad.push('informe o operador');
+    if(!date || !hm) bad.push('informe data e hora da medição');
+    CAL_POINTS.forEach(c=>{
+      const n = v[c.nivel], g = v[c.grau];
+      if(n===null) bad.push(`preencha o nível — ${c.name}`); else if(Number.isNaN(n) || n<0 || n>100) bad.push(`${c.name}: nível inválido (use 0 a 100 %)`);
+      if(g===null) bad.push(`preencha o grau Baumé — ${c.name}`); else if(Number.isNaN(g) || g<0 || g>30) bad.push(`${c.name}: grau Baumé inválido (use 0 a 30)`);
+    });
+    if(bad.length){ alert('Não foi possível salvar:\n• ' + bad.join('\n• ')); return; }
+    const ts = tsFrom(date, hm);
+    const rec = {
+      _id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+      _date: date, _hora_medicao: hm, _hora_inclusao: hhmm(),
+      _ts: ts, _inclusao_ts: Date.now(), _turno: turnoForTs(ts), _operador: op,
+      _motivo: motivo, _cuba_uso: cuba,
+      observacao: $('#f-obs', body).value.trim(),
+    };
+    keys.forEach(k=>{ rec[k] = v[k]; });
+    btn.disabled = true;
+    const ok = await appendRecords([rec], REC_DOC_CAL);
+    btn.disabled = false;
+    if(!ok){ alert('Erro ao salvar. Verifique a conexão e tente novamente.'); return; }
+    lsSet('ph_operador', op);
+    renderCalForm(); renderHistory();
     const m2 = $('#save-msg'); if(m2){ m2.classList.add('show'); setTimeout(()=>m2.classList.remove('show'), 2500); }
   });
 }
@@ -1166,12 +1403,13 @@ function renderConfig(){
   POINTS.forEach(p=>{
     set('cfg-sp-'+p.key, CFG.points[p.key].setpoint); set('cfg-tol-'+p.key, CFG.points[p.key].tol); set('cfg-dmax-'+p.key, CFG.deltaMax[p.key]);
   });
+  set('cfg-sp-cal', CFG.cal.setpoint); set('cfg-tol-cal', CFG.cal.tol);
   set('cfg-freq', CFG.freqHours); set('cfg-lab', CFG.labPerShift); set('cfg-tolmin', CFG.toleranceMin);
   updateCfgInfo();
 }
 function readCfgInputs(){
   const g = id => parseNum($('#'+id).value);
-  const c = { points:{}, deltaMax:{}, freqHours:g('cfg-freq'), labPerShift:g('cfg-lab'), toleranceMin:g('cfg-tolmin') };
+  const c = { points:{}, deltaMax:{}, cal:{ setpoint:g('cfg-sp-cal'), tol:g('cfg-tol-cal') }, freqHours:g('cfg-freq'), labPerShift:g('cfg-lab'), toleranceMin:g('cfg-tolmin') };
   POINTS.forEach(p=>{
     c.points[p.key] = { setpoint:g('cfg-sp-'+p.key), tol:g('cfg-tol-'+p.key) };
     c.deltaMax[p.key] = g('cfg-dmax-'+p.key);
@@ -1184,6 +1422,7 @@ function updateCfgInfo(){
     const x = c.points[p.key];
     $('#cfg-range-'+p.key).textContent = (isNum(x.setpoint) && isNum(x.tol)) ? `Faixa de controle resultante: ${fmt(x.setpoint-x.tol)} a ${fmt(x.setpoint+x.tol)}.` : '';
   });
+  $('#cfg-range-cal').textContent = (isNum(c.cal.setpoint) && isNum(c.cal.tol)) ? `Faixa de controle resultante: ${fmt(c.cal.setpoint-c.cal.tol,1)} a ${fmt(c.cal.setpoint+c.cal.tol,1)} °Bé.` : '';
   if(!isNum(c.freqHours) || c.freqHours<=0 || !isNum(c.labPerShift)){ $('#cfg-slots-info').textContent=''; return; }
   let excess = false;
   const parts = ['A','B','C'].map(t=>{
@@ -1204,6 +1443,8 @@ async function onSaveConfig(){
     if(!isNum(x.tol) || x.tol<=0) bad.push(p.name+': tolerância deve ser maior que zero');
     if(!isNum(c.deltaMax[p.key]) || c.deltaMax[p.key]<0) bad.push(p.name+': Δ máximo inválido');
   });
+  if(!isNum(c.cal.setpoint) || c.cal.setpoint<=0 || c.cal.setpoint>30) bad.push('Leite de cal: setpoint inválido');
+  if(!isNum(c.cal.tol) || c.cal.tol<=0) bad.push('Leite de cal: tolerância deve ser maior que zero');
   if(!isNum(c.freqHours) || c.freqHours<=0) bad.push('Frequência deve ser maior que zero');
   if(!isNum(c.labPerShift) || c.labPerShift<0 || c.labPerShift%1!==0) bad.push('Análises do laboratório deve ser um número inteiro (0 ou mais)');
   if(!isNum(c.toleranceMin) || c.toleranceMin<0) bad.push('Tolerância de horário inválida');
@@ -1247,13 +1488,29 @@ async function seedDemo(){
       }
     });
   });
+  const calRecs = [];
+  ['A','B','C'].forEach(t=>{
+    recentShiftInstances(t, now, 7).forEach((inst, i)=>{
+      if(Math.random()<0.08) return;
+      const ts = Math.round(inst.start + (20 + Math.random()*60)*60000);
+      if(ts>now) return;
+      const d = new Date(ts);
+      const cuba = (Math.floor(ts/86400000) % 2) ? '2' : '1';
+      const rec = { _id:'c'+ts.toString(36)+Math.random().toString(36).slice(2,5), _date:todayStr(d), _hora_medicao:hhmm(d), _hora_inclusao:hhmm(new Date(ts+4*60000)),
+        _ts:ts, _inclusao_ts:ts+4*60000, _turno:turnoForTs(ts), _operador:ops[Math.floor(Math.random()*ops.length)], _motivo:'turno', _cuba_uso:cuba, observacao:'' };
+      CAL_POINTS.forEach(c=>{ rec[c.nivel] = Math.round(45 + Math.random()*50); rec[c.grau] = +(CFG.cal.setpoint + gauss()*0.22).toFixed(1); });
+      calRecs.push(rec);
+    });
+  });
   const ok = await appendRecords(recs);
-  alert(ok ? recs.length + ' registros fictícios carregados.' : 'Erro ao carregar dados de exemplo.');
+  const ok2 = await appendRecords(calRecs, REC_DOC_CAL);
+  alert((ok && ok2) ? (recs.length + calRecs.length) + ' registros fictícios carregados.' : 'Erro ao carregar dados de exemplo.');
 }
 async function clearAll(){
-  if(!confirm('Apagar TODOS os lançamentos de pH? Essa ação não pode ser desfeita.')) return;
+  if(!confirm('Apagar TODOS os lançamentos (pH e leite de cal)? Essa ação não pode ser desfeita.')) return;
   const ok = await clearRecords();
-  if(!ok) alert('Erro ao apagar. Verifique a conexão.');
+  const ok2 = await clearRecords(REC_DOC_CAL);
+  if(!ok || !ok2) alert('Erro ao apagar. Verifique a conexão.');
 }
 
 /* ---------- navegação ---------- */
@@ -1276,7 +1533,8 @@ async function init(){
   $('#app-root').classList.remove('hidden');
   document.querySelectorAll('.tab-btn').forEach(b=> b.addEventListener('click', ()=> switchTab(b.getAttribute('data-tab'))));
   $('#period-sel').addEventListener('change', e=>{ periodDays = Number(e.target.value); renderResumo(); });
-  ['cfg-sp-pre','cfg-tol-pre','cfg-sp-dos','cfg-tol-dos','cfg-freq','cfg-lab','cfg-tolmin'].forEach(id=> $('#'+id).addEventListener('input', updateCfgInfo));
+  ['cfg-sp-pre','cfg-tol-pre','cfg-sp-dos','cfg-tol-dos','cfg-sp-cal','cfg-tol-cal','cfg-freq','cfg-lab','cfg-tolmin'].forEach(id=> $('#'+id).addEventListener('input', updateCfgInfo));
+  document.querySelectorAll('#lancar-switch button').forEach(b=> b.addEventListener('click', ()=>{ lancarMode = b.getAttribute('data-m'); renderForm(); }));
   $('#cfg-save').addEventListener('click', onSaveConfig);
   $('#btn-seed-demo').addEventListener('click', seedDemo);
   $('#btn-clear-all').addEventListener('click', clearAll);
