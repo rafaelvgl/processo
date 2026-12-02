@@ -336,6 +336,11 @@
   .delta-info{background:var(--panel2);border:1px dashed var(--line-strong);padding:9px 11px;font-size:12px;color:var(--muted);margin-top:12px;}
   .delta-info b{color:var(--text);}
   .delta-info .bad{color:var(--red);font-weight:800;}
+  .legend-box{background:var(--panel);border:1px solid var(--line);padding:12px 14px;margin-top:14px;}
+  .legend-box h3{margin:0 0 8px;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:800;}
+  .legend-row{font-size:14px;line-height:1.55;padding:4px 0;display:block;}
+  .legend-row .legend-swatch{margin-right:6px;}
+  .kpi-freq-val{border-top:1px dashed var(--line);margin-top:4px;padding-top:3px;font-size:13px;color:var(--muted);}
   .period-sel{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);}
   .period-sel select{padding:6px 8px;font-size:12px;border:1.5px solid var(--line-strong);border-radius:3px;background:#fff;}
   .cfg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;}
@@ -445,14 +450,6 @@ service cloud.firestore {
   <section id="tab-resumo">
     <div class="resumo-toolbar">
       <h2>Comparativo: peagâmetro de bancada × peagâmetro de processo</h2>
-      <div class="status-legend">
-        <span><span class="legend-swatch" style="background:#fff;"></span>dentro da faixa</span>
-        <span><span class="legend-swatch" style="background:var(--red);"></span>fora da faixa</span>
-        <span>TA / TB / TC = % dentro da faixa por turno</span>
-        <span><i class="freq-dot" style="background:var(--green);margin:0 3px 0 0;"></i>frequência &gt;90%</span>
-        <span><i class="freq-dot" style="background:var(--accent);margin:0 3px 0 0;"></i>60–90%</span>
-        <span><i class="freq-dot" style="background:var(--red);margin:0 3px 0 0;"></i>&lt;60%</span>
-      </div>
       <div class="period-sel">Período:
         <select id="period-sel">
           <option value="1">últimas 24 h</option>
@@ -467,6 +464,18 @@ service cloud.firestore {
     <div class="band-title">Aderência de digitação por turno <small id="adh-sub"></small></div>
     <div id="ph-adh"></div>
     <div id="status-footer" class="status-footer"></div>
+    <div class="legend-box">
+      <h3>Legenda</h3>
+      <div class="legend-row"><span class="legend-swatch" style="background:#fff;"></span> Caixa branca: último valor dentro da faixa de controle</div>
+      <div class="legend-row"><span class="legend-swatch" style="background:var(--red);"></span> Caixa vermelha: último valor fora da faixa (ou Δ acima do máximo)</div>
+      <div class="legend-row"><b>TA / TB / TC</b>: turnos A, B e C. O número grande é o <b>% das medições dentro da faixa</b> naquele turno.</div>
+      <div class="legend-row"><b>Linha “digitação”</b>: % dos comparativos lançados na frequência exigida (com a tolerância de horário), e a bolinha ao lado do turno mostra o resultado:</div>
+      <div class="legend-row" style="padding-left:14px;"><i class="freq-dot" style="background:var(--green);margin:0 6px 0 0;"></i> verde: acima de 90%</div>
+      <div class="legend-row" style="padding-left:14px;"><i class="freq-dot" style="background:var(--accent);margin:0 6px 0 0;"></i> amarela: de 60% a 90%</div>
+      <div class="legend-row" style="padding-left:14px;"><i class="freq-dot" style="background:var(--red);margin:0 6px 0 0;"></i> vermelha: abaixo de 60%</div>
+      <div class="legend-row" style="padding-left:14px;"><i class="freq-dot" style="background:#fff;margin:0 6px 0 0;"></i> branca: ainda sem dados suficientes</div>
+      <div class="legend-row"><b>Δ</b>: diferença absoluta entre o pH da bancada e o do processo. <b>Viés</b>: média de (bancada − processo); positivo = bancada lê acima do processo.</div>
+    </div>
   </section>
 
   <!-- ================= LANÇAR ================= -->
@@ -703,17 +712,20 @@ function shiftCompliance(turno, records, nowMs){
   const labQ = Math.min(CFG.labPerShift, N), instrQ = N - labQ;
   const win = [], labR = [], instrR = [];
   let last = null;
+  const firstTs = records.length ? Math.min(...records.map(r=>r._ts)) : null;
   recentShiftInstances(turno, nowMs, periodDays).forEach((inst, idx)=>{
     const recs = records.filter(r=> r._ts>=inst.start && r._ts<=inst.end);
     const labCount = recs.filter(r=>r._origem==='lab').length;
     const instrCount = recs.filter(r=>r._origem==='instr').length;
     if(idx===0) last = { inProgress: nowMs<inst.end, labCount, instrCount, labQ, instrQ, N };
+    if(firstTs===null || inst.end < firstTs) return;   // só avalia a partir do primeiro lançamento
     if(Math.min(inst.end,nowMs) - inst.start < 5*60000) return;
     const times = records.filter(r=> r._ts>=inst.start-tolMs && r._ts<=inst.end+tolMs).map(r=>r._ts);
     const wLen = (inst.end-inst.start)/N;
     let app=0, sat=0;
     for(let w=0; w<N; w++){
       const ws = inst.start + w*wLen, we = ws + wLen;
+      if(we + tolMs < firstTs) continue;                  // janela anterior ao início do uso
       const ok = times.some(t=> t>=ws-tolMs && t<=we+tolMs);
       if(ok || we+tolMs <= nowMs){ app++; if(ok) sat++; }
     }
@@ -780,6 +792,9 @@ function kpiCard(o){
       <div class="kpi-turno-val">
         <span>${ta.A!==null?ta.A:'—'}</span><span>${ta.B!==null?ta.B:'—'}</span><span>${ta.C!==null?ta.C:'—'}</span><span class="unit">%</span>
       </div>
+      ${o.freq ? `<div class="kpi-turno-val kpi-freq-val">
+        <span>${o.freq.A!==null?o.freq.A:'—'}</span><span>${o.freq.B!==null?o.freq.B:'—'}</span><span>${o.freq.C!==null?o.freq.C:'—'}</span><span class="unit">digitação %</span>
+      </div>` : ''}
     </div>`;
 }
 
