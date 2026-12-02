@@ -336,6 +336,7 @@
   .delta-info{background:var(--panel2);border:1px dashed var(--line-strong);padding:9px 11px;font-size:12px;color:var(--muted);margin-top:12px;}
   .delta-info b{color:var(--text);}
   .delta-info .bad{color:var(--red);font-weight:800;}
+  .only-m{display:none;font-size:13px;color:var(--muted);font-weight:400;}
   .legend-box{background:var(--panel);border:1px solid var(--line);padding:12px 14px;margin-top:14px;}
   .legend-box h3{margin:0 0 8px;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:800;}
   .legend-row{font-size:14px;line-height:1.55;padding:4px 0;display:block;}
@@ -401,6 +402,73 @@
     .topbar-left h1{font-size:14.5px;}
     .band-title{font-size:15px;}
     .status-legend{font-size:12.5px;}
+  }
+
+  /* ===== FONTES AINDA MAIORES (v2) ===== */
+  body{font-size:17px;}
+  .kpi-caption{font-size:14px;}
+  .kpi-value{font-size:38px;}
+  .kpi-secondary{font-size:15px;}
+  .kpi-turno-lbl{font-size:14px;}
+  .kpi-turno-val{font-size:21px;}
+  .kpi-turno-val .unit{font-size:12.5px;}
+  .kpi-freq-val{font-size:19px;}
+  .kpi-cell{padding:12px 14px 12px;}
+  .band-title{font-size:16.5px;}
+  .band-title small{font-size:13px;}
+  .resumo-toolbar h2{font-size:15px;}
+  .period-sel{font-size:15px;} .period-sel select{font-size:16px;min-height:42px;}
+  .chart-box h3{font-size:14px;}
+  .chart-legend{font-size:14.5px;}
+  .adh-table{font-size:16px;} .adh-table th{font-size:12px;}
+  .sf-label{font-size:12.5px;} .sf-val{font-size:24px;}
+  .sf-turnos .t-lbl{font-size:12.5px;} .sf-turnos .t-val{font-size:21px;}
+  .legend-box h3{font-size:14px;} .legend-row{font-size:16px;}
+  .field label{font-size:13.5px;}
+  .field input,.field select,.field textarea{font-size:19px;min-height:52px;}
+  .num-field input{font-size:22px;}
+  .num-field label{font-size:14px;} .num-field .spec{font-size:12.5px;}
+  .section-label{font-size:14px;}
+  .seg button{font-size:16px;min-height:54px;}
+  .btn-primary{font-size:17px;min-height:56px;}
+  .btn-secondary{font-size:15.5px;min-height:50px;}
+  .delta-info{font-size:16px;}
+  .panel h2{font-size:21px;} .panel .sub{font-size:15px;}
+  table{font-size:15px;} thead th{font-size:12px;}
+  .cfg-note{font-size:14.5px;}
+  .tab-btn{font-size:14px;}
+  .topbar-left h1{font-size:16px;} .topbar-left small{font-size:13px;}
+  .logo-badge{font-size:13px;}
+  .page-foot{font-size:12.5px;}
+  @media (max-width:640px){
+    .kpi-value{font-size:42px;}
+    .kpi-caption{font-size:15px;}
+    .kpi-secondary{font-size:16px;}
+    .kpi-turno-lbl{font-size:15px;}
+    .kpi-turno-val{font-size:23px;}
+    .kpi-turno-val .unit{font-size:12px;}
+    .kpi-freq-val{font-size:21px;}
+    .tab-btn{font-size:12.5px;padding:12px 2px;}
+    .topbar-left h1{font-size:15.5px;}
+    .band-title{font-size:17px;}
+    .adh-table{font-size:15px;}
+    .adh-table th{font-size:11px;}
+    .fields-grid{grid-template-columns:1fr;}
+    .kpi-turno-lbl,.kpi-turno-val{grid-template-columns:1fr 1fr 1fr 74px;}
+    .ph-kpi-row{grid-template-columns:1fr;}
+    .sf-block{padding:8px 10px;min-width:0;}
+    .sf-turnos{gap:8px;}
+    .sf-block-turnos{flex:1 1 100%;border-right:none;border-top:1px solid var(--line);}
+    .sf-turnos{justify-content:space-around;}
+    .adh-table th:nth-child(2),.adh-table td:nth-child(2),.adh-table th:nth-child(6),.adh-table td:nth-child(6){display:none;}
+    .only-m{display:inline;}
+    .adh-table td:first-child{line-height:1.35;}
+    .adh-table td,.adh-table th{white-space:normal;}
+    .adh-table{font-size:14.5px;}
+    .adh-table th{font-size:10.5px;}
+    .only-m{font-size:12px;}
+    .sf-turnos .t-val{font-size:19px;}
+    .sf-val{font-size:22px;}
   }
 </style>
 </head>
@@ -880,7 +948,7 @@ function renderChart(p, recs, el, lg){
     { key:p.banc, name:'Bancada (medido)', color:'#e8720c', shape:'sq' },
   ];
   if(!pts.length){ el.innerHTML = '<div class="no-data">Sem leituras no período selecionado.</div>'; lg.innerHTML=''; return; }
-  const W=Math.max(300, Math.round(el.clientWidth||720)), H=W<500?260:250, L=W<500?46:48, R=14, T=14, B=36, FS=W<500?13:12;
+  const W=Math.max(300, Math.round(el.clientWidth||720)), H=W<500?260:250, L=W<500?46:48, R=14, T=14, B=36, FS=W<500?14:12.5;
   let t0 = pts[0]._ts, t1 = pts[pts.length-1]._ts; if(t1===t0) t1 = t0 + 3600000;
   const all = [];
   series.forEach(s=> pts.forEach(r=>{ if(isNum(r[s.key])) all.push(r[s.key]); }));
@@ -917,12 +985,12 @@ function renderAdherence(comp){
   ['A','B','C'].forEach(t=>{
     const c = comp[t], l = c.last;
     const cur = l ? `Lab ${l.labCount}/${l.labQ}` + (l.instrQ>0 ? ` · Instr ${l.instrCount}/${l.instrQ}` : '') + (l.inProgress ? ' <small style="color:var(--muted)">(em andamento)</small>' : '') : '—';
-    rows += `<tr><td><b>Turno ${label(t)}</b></td><td>${c.N}</td><td>${cell(c.pctWin)}</td><td>${cell(c.pctLab)}</td><td>${c.last && c.last.instrQ>0 ? cell(c.pctInstr) : '—'}</td><td>${cur}</td></tr>`;
+    rows += `<tr><td><b>Turno ${label(t)}</b><span class="only-m"><br>${cur}</span></td><td>${c.N}</td><td>${cell(c.pctWin)}</td><td>${cell(c.pctLab)}</td><td>${c.last && c.last.instrQ>0 ? cell(c.pctInstr) : '—'}</td><td>${cur}</td></tr>`;
   });
   $('#adh-sub').textContent = `a cada ${fmt(CFG.freqHours, CFG.freqHours%1===0?0:1)} h · tolerância ${CFG.toleranceMin} min · verde >90% · amarelo 60–90% · vermelho <60%`;
   $('#ph-adh').innerHTML = `
     <div class="table-wrap" style="max-height:none;margin-bottom:14px;"><table class="adh-table">
-      <thead><tr><th>Turno</th><th>Comparativos esperados</th><th>Frequência cumprida</th><th>Cota laboratório</th><th>Cota instrumentação</th><th>Último turno</th></tr></thead>
+      <thead><tr><th>Turno</th><th>Esperados</th><th>Frequência</th><th>Cota lab.</th><th>Cota instr.</th><th>Último turno</th></tr></thead>
       <tbody>${rows}</tbody></table></div>`;
 }
 
@@ -946,7 +1014,7 @@ function renderFooter(recs, comp){
     <div class="sf-block"><div class="sf-label">Comparativos no período</div><div class="sf-val">${recs.length}</div></div>
     <div class="sf-block"><div class="sf-label">Medições fora da faixa</div><div class="sf-val" style="${fora>0?'color:var(--red);':''}">${fora} <span style="font-size:11px;color:var(--muted);font-weight:600;">de ${total}</span></div></div>
     <div class="sf-block"><div class="sf-label">Δ acima do máximo</div><div class="sf-val" style="${dFora>0?'color:var(--red);':''}">${dFora} <span style="font-size:11px;color:var(--muted);font-weight:600;">de ${dTot}</span></div></div>
-    <div class="sf-block"><div class="sf-label">Dentro da faixa por turno</div>
+    <div class="sf-block sf-block-turnos"><div class="sf-label">Dentro da faixa por turno</div>
       <div class="sf-turnos">
         <div><div class="t-lbl">TA</div><div class="t-val">${tp('A')}</div></div>
         <div><div class="t-lbl">TB</div><div class="t-val">${tp('B')}</div></div>
