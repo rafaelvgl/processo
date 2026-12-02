@@ -356,7 +356,9 @@
   .kpi-secondary{font-size:13px;}
   .kpi-turno-lbl{font-size:12px;margin-top:8px;}
   .kpi-turno-val{font-size:16px;}
-  .kpi-turno-val .unit{font-size:11px;}
+  .kpi-turno-lbl,.kpi-turno-val{display:grid;grid-template-columns:1fr 1fr 1fr 82px;align-items:baseline;}
+  .kpi-turno-lbl span,.kpi-turno-val span{text-align:center;}
+  .kpi-turno-val .unit{font-size:11px;text-align:left;padding-left:6px;white-space:nowrap;}
   .freq-dot{width:13px;height:13px;}
   .band-title{font-size:14px;padding:8px 12px;}
   .band-title small{font-size:11.5px;}
@@ -471,7 +473,7 @@ service cloud.firestore {
       <div class="legend-row"><b>TA / TB / TC</b>: turnos A, B e C. O número grande é o <b>% das medições dentro da faixa</b> naquele turno.</div>
       <div class="legend-row"><b>Linha “digitação”</b>: % dos comparativos lançados na frequência exigida (com a tolerância de horário), e a bolinha ao lado do turno mostra o resultado:</div>
       <div class="legend-row" style="padding-left:14px;"><i class="freq-dot" style="background:var(--green);margin:0 6px 0 0;"></i> verde: acima de 90%</div>
-      <div class="legend-row" style="padding-left:14px;"><i class="freq-dot" style="background:var(--accent);margin:0 6px 0 0;"></i> amarela: de 60% a 90%</div>
+      <div class="legend-row" style="padding-left:14px;"><i class="freq-dot" style="background:#f5c400;margin:0 6px 0 0;"></i> amarela: de 60% a 90%</div>
       <div class="legend-row" style="padding-left:14px;"><i class="freq-dot" style="background:var(--red);margin:0 6px 0 0;"></i> vermelha: abaixo de 60%</div>
       <div class="legend-row" style="padding-left:14px;"><i class="freq-dot" style="background:#fff;margin:0 6px 0 0;"></i> branca: ainda sem dados suficientes</div>
       <div class="legend-row"><b>Δ</b>: diferença absoluta entre o pH da bancada e o do processo. <b>Viés</b>: média de (bancada − processo); positivo = bancada lê acima do processo.</div>
@@ -741,7 +743,7 @@ function shiftCompliance(turno, records, nowMs){
 function dotColor(p){
   if(p===null || p===undefined) return null;
   if(p>90) return 'var(--green)';
-  if(p>=60) return 'var(--accent)';
+  if(p>=60) return '#f5c400';
   return 'var(--red)';
 }
 
@@ -790,7 +792,7 @@ function kpiCard(o){
       </div>
       <div class="kpi-turno-lbl"><span>TA${dot('A')}</span><span>TB${dot('B')}</span><span>TC${dot('C')}</span></div>
       <div class="kpi-turno-val">
-        <span>${ta.A!==null?ta.A:'—'}</span><span>${ta.B!==null?ta.B:'—'}</span><span>${ta.C!==null?ta.C:'—'}</span><span class="unit">%</span>
+        <span>${ta.A!==null?ta.A:'—'}</span><span>${ta.B!==null?ta.B:'—'}</span><span>${ta.C!==null?ta.C:'—'}</span><span class="unit">na faixa %</span>
       </div>
       ${o.freq ? `<div class="kpi-turno-val kpi-freq-val">
         <span>${o.freq.A!==null?o.freq.A:'—'}</span><span>${o.freq.B!==null?o.freq.B:'—'}</span><span>${o.freq.C!==null?o.freq.C:'—'}</span><span class="unit">digitação %</span>
