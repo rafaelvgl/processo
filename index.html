@@ -524,7 +524,7 @@ service cloud.firestore {
   <!-- ================= MONITORAMENTO ================= -->
   <section id="tab-resumo">
     <div class="resumo-toolbar">
-      <h2>Comparativo: peagâmetro de bancada × peagâmetro de processo</h2>
+      <h2>Comparativo: pHmetro de bancada × pHmetro de processo</h2>
       <div class="period-sel">Período:
         <select id="period-sel">
           <option value="1">últimas 24 h</option>
@@ -646,12 +646,12 @@ const CFG_COL = 'app_config', CFG_DOC = 'ph_comparativo';
 const REC_DOC_CAL = 'leite_cal';
 
 /* ---------- modelo ----------
-   Dois pontos de processo: pré-caleado (peagâmetro de processo) e dosado (Inovatronic).
+   Dois pontos de processo: pré-caleado (pHmetro de processo) e dosado (Inovatronic).
    Em cada coleta, mede-se o caldo numa bancada (Laboratório ou Instrumentação) e compara-se
    com o valor indicado pelo instrumento de processo no momento da coleta. */
 const POINTS = [
   { key:'pre', name:'Caldo pré-caleado', proc:'ph_pre_proc', banc:'ph_pre_banc',
-    procLabel:'pH indicado — peagâmetro de processo', bancLabel:'pH medido na bancada', procShort:'Processo', seriesName:'Peagâmetro de processo', color:'#1c1c1c' },
+    procLabel:'pH indicado — pHmetro de processo', bancLabel:'pH medido na bancada', procShort:'Processo', seriesName:'pHmetro de processo', color:'#1c1c1c' },
   { key:'dos', name:'Caldo dosado', proc:'ph_dos_proc', banc:'ph_dos_banc',
     procLabel:'pH indicado — Inovatronic', bancLabel:'pH medido na bancada', procShort:'Inovatronic', seriesName:'Inovatronic (processo)', color:'#1c1c1c' },
 ];
@@ -1113,7 +1113,7 @@ function renderForm(){
     renderCalForm();
   }else{
     $('#lancar-title').textContent = 'Registrar comparativo de pH';
-    $('#lancar-sub').textContent = 'Informe o pH indicado pelo peagâmetro de processo no momento da coleta e o pH medido na bancada. A hora de inclusão é registrada automaticamente.';
+    $('#lancar-sub').textContent = 'Informe o pH indicado pelo pHmetro de processo no momento da coleta e o pH medido na bancada. A hora de inclusão é registrada automaticamente.';
     $('#lancar-hist-sub').textContent = 'Os 40 registros mais recentes. Em vermelho: fora da faixa ou Δ acima do máximo.';
     renderPhForm();
   }
@@ -1131,7 +1131,7 @@ function renderPhForm(){
         <input type="text" inputmode="decimal" autocomplete="off" id="f-${p.proc}" placeholder="ex: ${fmt(CFG.points[p.key].setpoint)}">
       </div>
       <div class="field num-field">
-        <label><span>${esc(p.bancLabel)} <span class="req">*</span></span><span class="spec">peagâmetro de bancada</span></label>
+        <label><span>${esc(p.bancLabel)} <span class="req">*</span></span><span class="spec">pHmetro de bancada</span></label>
         <input type="text" inputmode="decimal" autocomplete="off" id="f-${p.banc}" placeholder="ex: ${fmt(CFG.points[p.key].setpoint)}">
       </div>
     </div>`;
@@ -1144,7 +1144,7 @@ function renderPhForm(){
       <div class="field"><label>Hora de inclusão (automática)</label><input type="text" id="f-hora-inclusao" value="${hhmm(now)}" disabled></div>
     </div>
     <div class="field" style="margin-bottom:14px;">
-      <label>Peagâmetro de bancada utilizado</label>
+      <label>pHmetro de bancada utilizado</label>
       <div class="seg" id="f-origem">
         <button type="button" data-v="lab" class="${origem==='lab'?'sel-ok':''}">Laboratório</button>
         <button type="button" data-v="instr" class="${origem==='instr'?'sel-ok':''}">Instrumentação</button>
@@ -1152,7 +1152,7 @@ function renderPhForm(){
     </div>
     ${section(POINTS[0])}
     ${section(POINTS[1])}
-    <div class="field" style="margin-top:12px;"><label>Observação (opcional)</label><input type="text" id="f-obs" placeholder="Ex.: peagâmetro de processo será aferido"></div>
+    <div class="field" style="margin-top:12px;"><label>Observação (opcional)</label><input type="text" id="f-obs" placeholder="Ex.: pHmetro de processo será aferido"></div>
     <div class="delta-info" id="f-delta-info">Preencha os valores para ver a diferença (Δ) entre bancada e processo.</div>
     <div class="sticky-save-bar">
       <button class="btn-primary" id="btn-save">Salvar comparativo</button>
