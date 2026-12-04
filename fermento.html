@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Controle Microbiológico do Fermento</title>
+<style>
+  :root{
+    --page: #e9ebe9;
+    --panel: #ffffff;
+    --panel2: #f4f5f4;
+    --colhead: #1c1c1c;
+    --line: #d4d7d5;
+    --line-strong: #b7bbb8;
+    --text: #191919;
+    --muted: #6c716f;
+    --accent: #e8720c;
+    --accent-dim: #fde7d2;
+    --red: #e2231a;
+    --red-text: #ffffff;
+    --ok: #1c1c1c;
+    --green: #1f8a4c;
+    --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    --sans: Arial, Helvetica, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--page); color:var(--text); font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+  }
+  ::-webkit-scrollbar{width:8px;height:8px;}
+  ::-webkit-scrollbar-thumb{background:#c3c7c4;border-radius:4px;}
+
+  /* ===== TOP BAR ===== */
+  header{
+    background:#111214; color:#fff; padding:0; position:sticky; top:0; z-index:30;
+    border-bottom:3px solid var(--accent);
+  }
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:8px 14px; flex-wrap:wrap;
+  }
+  .topbar-left{display:flex;align-items:center;gap:10px;}
+  .logo-badge{
+    background:var(--accent); color:#111; font-weight:800; font-size:12px; letter-spacing:.03em;
+    padding:5px 9px; border-radius:3px; text-transform:uppercase;
+  }
+  .topbar-left h1{font-size:13px;margin:0;font-weight:700;letter-spacing:.02em;}
+  .topbar-left small{display:block;color:#9aa0a6;font-size:10px;font-weight:400;margin-top:1px;}
+  .topbar-mid{font-size:11px;color:#c9cdd1;text-align:center;flex:1;min-width:180px;}
+  .topbar-mid b{color:#fff;}
+  .topbar-right{display:flex;align-items:center;gap:14px;font-size:11px;color:#c9cdd1;}
+  .tabs{display:flex;gap:2px;background:#1d1f22;padding:3px;border-radius:5px;}
+  .tab-btn{
+    border:none;background:transparent;color:#9aa0a6;padding:7px 14px;border-radius:3px;
+    font-size:11.5px;font-weight:700;cursor:pointer;letter-spacing:.03em;text-transform:uppercase;transition:.15s;
+  }
+  .tab-btn.active{background:var(--accent);color:#151515;}
+
+  main{max-width:1400px;margin:0 auto;padding:12px 12px 40px;}
+  .hidden{display:none !important;}
+
+  /* ===== RESUMO — grade de setores (colunas) ===== */
+  .resumo-toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;}
+  .resumo-toolbar h2{font-size:12px;margin:0;color:var(--muted);font-weight:700;letter-spacing:.05em;text-transform:uppercase;}
+  .status-legend{display:flex;gap:14px;font-size:10.5px;color:var(--muted);align-items:center;}
+  .demo-toolbar{display:flex;gap:8px;}
+  .legend-swatch{display:inline-block;width:22px;height:12px;border:1px solid var(--line-strong);vertical-align:middle;margin-right:4px;}
+
+  .sector-grid{display:flex;gap:4px;overflow-x:auto;align-items:flex-start;padding-bottom:6px;}
+  .band-title{
+    font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:#fff;
+    background:var(--colhead); padding:6px 10px; margin-bottom:4px; display:flex; align-items:baseline; gap:10px;
+  }
+  .band-title small{color:#aab0ad; font-weight:400; text-transform:none; letter-spacing:0; font-size:10px;}
+
+  .ph-kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px;margin-bottom:14px;}
+  .ph-kpi-row .kpi-cell{border:1px solid var(--line);background:var(--panel);}
+  .ph-kpi-row .kpi-value{font-size:24px;}
+  .ph-kpi-row .kpi-caption{min-height:auto;font-size:11px;font-weight:700;color:#3a3d3b;}
+  .sector-col{flex:1 1 200px;min-width:200px;background:var(--panel);border:1px solid var(--line);}
+  .sector-head{
+    background:var(--colhead); color:#fff; font-size:11px; font-weight:800; text-align:center;
+    padding:7px 4px; letter-spacing:.03em; text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .ctrl-tag{
+    font-size:9px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; font-weight:700;
+    padding:6px 6px 2px; border-top:1px solid var(--line); background:var(--panel2);
+    display:flex; align-items:center; gap:6px; flex-wrap:wrap;
+  }
+  .ctrl-tag .name-txt{flex:1;min-width:60px;}
+  .ctrl-tag:first-child{border-top:none;}
+  .ctrl-tag .goto{color:var(--accent);cursor:pointer;text-transform:none;font-weight:700;}
+  .freq-dot{width:11px;height:11px;border-radius:50%;display:inline-block;margin-left:4px;vertical-align:middle;flex-shrink:0;border:1px solid #000;box-sizing:border-box;}
+
+  .kpi-cell{
+    padding:5px 7px 6px; border-bottom:1px solid var(--line); cursor:pointer;
+  }
+  .kpi-cell:hover{background:#fbf4ea;}
+  .kpi-cell.is-red{background:var(--red); }
+  .kpi-cell.is-red .kpi-caption, .kpi-cell.is-red .kpi-secondary, .kpi-cell.is-red .kpi-turno-lbl{color:#ffd9d6;}
+  .kpi-cell.is-red .kpi-value, .kpi-cell.is-red .kpi-turno-val{color:#fff;}
+
+  .kpi-caption{font-size:9.5px;color:var(--muted);line-height:1.2;min-height:22px;display:flex;align-items:flex-end;}
+  .kpi-value-row{display:flex;align-items:flex-start;justify-content:space-between;gap:4px;}
+  .kpi-value{font-size:19px;font-weight:800;font-family:var(--sans);line-height:1;color:var(--text);}
+  .kpi-secondary{font-size:10px;color:var(--muted);font-weight:600;margin-top:2px;text-align:right;line-height:1.35;white-space:nowrap;}
+  .kpi-turno-lbl{display:flex;gap:0;font-size:8px;color:var(--muted);font-weight:700;margin-top:4px;letter-spacing:.02em;}
+  .kpi-turno-lbl span{flex:1;text-align:center;}
+  .kpi-turno-val{display:flex;gap:0;font-size:10px;font-weight:700;color:var(--text);align-items:baseline;}
+  .kpi-turno-val span{flex:1;text-align:center;}
+  .kpi-turno-val .unit{flex:none;font-size:8.5px;color:var(--muted);font-weight:600;padding-left:2px;}
+  .kpi-empty{font-size:10px;color:#b3b7b4;padding:4px 0 2px;font-style:italic;}
+
+  /* ===== RODAPÉ DE STATUS ===== */
+  .status-footer{
+    display:flex; flex-wrap:wrap; gap:0; margin-top:6px; background:var(--panel); border:1px solid var(--line);
+    font-size:10.5px;
+  }
+  .sf-block{padding:8px 14px;border-right:1px solid var(--line);flex:1;min-width:150px;}
+  .sf-block:last-child{border-right:none;}
+  .sf-label{color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.04em;font-weight:700;margin-bottom:4px;}
+  .sf-val{font-size:16px;font-weight:800;}
+  .sf-turnos{display:flex;gap:14px;}
+  .sf-turnos div{text-align:center;}
+  .sf-turnos .t-lbl{font-size:9px;color:var(--muted);font-weight:700;}
+  .sf-turnos .t-val{font-size:15px;font-weight:800;}
+  .sf-status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:5px;}
+  .sf-brand{display:flex;align-items:center;justify-content:flex-end;color:#b8bcb9;font-weight:800;font-size:12px;letter-spacing:.02em;}
+  .sf-brand span{color:var(--accent);}
+
+  /* ===== CONTROLES (nav + form) ===== */
+  .ctrl-layout{display:grid;grid-template-columns:230px 1fr;gap:10px;align-items:flex-start;margin-top:4px;}
+  @media (max-width:820px){.ctrl-layout{grid-template-columns:1fr;} .ctrl-nav{position:static !important;}}
+  .ctrl-nav{
+    background:var(--panel);border:1px solid var(--line);padding:6px;
+    position:sticky; top:56px; max-height:calc(100vh - 70px); overflow-y:auto;
+  }
+  .ctrl-nav-group{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:800;padding:8px 8px 3px;}
+  .ctrl-nav-item{
+    display:flex;align-items:center;gap:8px;padding:8px 8px;cursor:pointer;
+    font-size:11.5px;color:#3a3d3b;margin-bottom:1px;transition:.12s;border-left:3px solid transparent;
+  }
+  .ctrl-nav-item:hover{background:var(--panel2);}
+  .ctrl-nav-item.active{background:var(--accent-dim);border-left-color:var(--accent);color:#111;font-weight:700;}
+  .ctrl-nav-item .n{width:18px;height:18px;background:#efefef;display:flex;align-items:center;justify-content:center;font-size:9px;font-family:var(--mono);flex-shrink:0;color:var(--muted);}
+
+  .panel{background:var(--panel);border:1px solid var(--line);padding:16px 18px;padding-bottom:90px;}
+  .panel h2{margin:0 0 3px;font-size:16px;}
+  .panel .sub{color:var(--muted);font-size:12px;margin-bottom:14px;}
+  .panel-tabs{display:flex;gap:4px;margin-bottom:14px;border-bottom:2px solid var(--line);}
+  .ptab{background:none;border:none;color:var(--muted);padding:10px 6px;margin-right:12px;font-size:13px;font-weight:700;cursor:pointer;border-bottom:2px solid transparent;text-transform:uppercase;letter-spacing:.02em;min-height:44px;}
+  .ptab.active{color:var(--text);border-bottom-color:var(--accent);}
+
+  .meta-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;background:var(--panel2);border:1px solid var(--line);padding:12px;}
+  .meta-row .field{flex:1 1 140px;}
+  .field{display:flex;flex-direction:column;gap:5px;}
+  .field label{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:700;}
+  .field input, .field select, .field textarea{
+    background:#fff;border:1.5px solid var(--line-strong);color:var(--text);
+    padding:11px 10px;font-size:16px;font-family:var(--sans);min-width:120px;min-height:44px;border-radius:3px;width:100%;
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim);}
+
+  .section-label{font-size:11px;font-weight:800;color:#111;background:#efe3d3;padding:6px 8px;text-transform:uppercase;letter-spacing:.05em;margin:18px 0 9px;}
+  .section-label:first-child{margin-top:0;}
+  .fields-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;}
+  .num-field label{display:flex;flex-direction:column;gap:1px;font-size:11px;line-height:1.3;}
+  .num-field .spec{color:#8a8f8c;font-family:var(--mono);font-size:9.5px;}
+  .num-field input{width:100%;font-family:var(--sans);font-size:17px;font-weight:700;text-align:left;}
+  .num-field input.out-of-spec{border-color:var(--red); color:var(--red); background:#fff0ef;}
+  .num-field input.filled-by-photo{border-color:var(--blue,#2f6fed); background:#eef4ff;}
+
+  .ocr-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel2);border:1px dashed var(--line-strong);padding:10px 12px;margin-bottom:14px;}
+  .ocr-btn{
+    background:#fff;border:1.5px solid var(--line-strong);color:var(--text);padding:9px 14px;border-radius:3px;
+    font-size:12.5px;font-weight:700;cursor:pointer;min-height:40px;display:flex;align-items:center;gap:6px;
+  }
+  .ocr-btn:hover{border-color:var(--accent);color:var(--accent);}
+  .ocr-btn:disabled{opacity:.5;cursor:not-allowed;}
+  .ocr-status{font-size:11.5px;color:var(--muted);flex:1;min-width:140px;}
+  .ocr-status.err{color:var(--red);font-weight:700;}
+  .ocr-status.ok{color:var(--green);font-weight:700;}
+
+  .ref-note{grid-column:1/-1;font-size:10.5px;color:var(--muted);background:var(--panel2);padding:7px 9px;margin-top:4px;border:1px dashed var(--line-strong);}
+
+  .checklist-item{
+    display:flex; flex-direction:column; gap:8px;
+    padding:12px 4px; border-bottom:1px solid var(--line);
+  }
+  .checklist-item:last-child{border-bottom:none;}
+  .ci-text{font-size:13.5px;line-height:1.4;}
+  .ci-text .area{display:block;color:var(--accent);font-size:10px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px;font-weight:700;}
+  .seg{display:flex;background:#fff;overflow:hidden;border:1.5px solid var(--line-strong);width:100%;border-radius:3px;}
+  .seg button{
+    flex:1;border:none;background:transparent;color:var(--muted);padding:12px 6px;font-size:13px;font-weight:700;cursor:pointer;border-left:1px solid var(--line);min-height:46px;
+  }
+  .seg button:first-child{border-left:none;}
+  .seg button.sel-ok{background:#111;color:#fff;}
+  .seg button.sel-mid{background:var(--accent);color:#111;}
+  .seg button.sel-bad{background:var(--red);color:#fff;}
+  .seg button.sel-na{background:#d8d8d8;color:#111;}
+
+  .log-item{display:flex;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid var(--line);min-height:44px;}
+  .log-item:last-child{border-bottom:none;}
+  .log-item input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent);flex-shrink:0;}
+  .log-item label{font-size:14px;}
+
+  .btn-row{display:flex;gap:10px;margin-top:18px;align-items:center;flex-wrap:wrap;}
+  .btn-primary{
+    background:var(--accent);color:#151515;border:none;padding:13px 26px;
+    font-size:14px;font-weight:800;cursor:pointer;letter-spacing:.03em;text-transform:uppercase;
+    min-height:48px;border-radius:3px;
+  }
+  .btn-primary:hover{background:#ff8a2e;}
+  .btn-primary:disabled{opacity:.4;cursor:not-allowed;}
+  .btn-secondary{
+    background:#fff;color:var(--text);border:1.5px solid var(--line-strong);padding:11px 20px;
+    font-size:12.5px;font-weight:700;cursor:pointer;letter-spacing:.02em;min-height:44px;border-radius:3px;
+  }
+  .btn-secondary:hover{border-color:var(--accent);color:var(--accent);}
+  .save-msg{font-size:13px;color:var(--green);opacity:0;transition:.3s;font-weight:700;}
+  .save-msg.show{opacity:1;}
+
+  /* barra de salvar fixa no rodapé (mobile) */
+  .sticky-save-bar{
+    position:sticky; bottom:0; left:0; right:0; background:#fff; border-top:2px solid var(--line-strong);
+    padding:10px 14px; margin:18px -18px -16px; display:flex; gap:10px; align-items:center; z-index:5;
+    box-shadow:0 -4px 10px rgba(0,0,0,.06);
+  }
+  .sticky-save-bar .btn-primary{flex:1;}
+
+  /* histórico table */
+  table{width:100%;border-collapse:collapse;font-size:11.5px;}
+  thead th{
+    position:sticky;top:0;background:#1c1c1c;color:#fff;text-align:left;padding:7px 8px;
+    font-size:9.5px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;font-weight:700;
+  }
+  tbody td{padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap;}
+  tbody tr:nth-child(even){background:var(--panel2);}
+  tbody tr:hover{background:var(--accent-dim);}
+  .table-wrap{overflow-x:auto;max-height:480px;overflow-y:auto;border:1px solid var(--line);}
+  .no-data{color:var(--muted);font-size:12.5px;padding:20px;text-align:center;}
+
+  .stat-summary-row{display:flex;gap:0;margin-bottom:14px;flex-wrap:wrap;border:1px solid var(--line);}
+  .stat-summary-row .stat{min-width:120px;flex:1;text-align:center;padding:8px 6px;border-right:1px solid var(--line);}
+  .stat-summary-row .stat:last-child{border-right:none;}
+  .stat-summary-row .label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;font-weight:700;}
+  .stat-summary-row .val{font-size:13px;font-weight:800;margin-top:2px;}
+
+  footer.page-foot{text-align:center;color:var(--muted);font-size:10.5px;padding:18px 0 6px;}
+
+  /* ===== SETUP BANNER (config Firebase/Anthropic ausente) ===== */
+  #setup-banner{background:var(--page);min-height:100vh;padding:24px 16px;}
+  #setup-banner.hidden{display:none !important;}
+  .setup-box{max-width:720px;margin:0 auto;background:#fff;border:1px solid var(--line);padding:26px 30px;}
+  .setup-box h1{font-size:19px;margin:0 0 14px;}
+  .setup-box h2{font-size:14px;margin:22px 0 8px;border-top:1px solid var(--line);padding-top:16px;}
+  .setup-box p{font-size:13px;line-height:1.6;color:var(--text);}
+  .setup-box ol{font-size:13px;line-height:1.7;padding-left:20px;}
+  .setup-box code{background:var(--panel2);padding:2px 5px;border-radius:3px;font-family:var(--mono);font-size:12px;}
+  .setup-box pre{background:#1c1c1c;color:#d7f0e0;padding:12px;border-radius:4px;font-size:11.5px;overflow-x:auto;margin:8px 0;}
+  .setup-box .warn{display:block;color:var(--red);font-weight:700;margin-top:6px;font-size:12px;}
+  .setup-box a{color:var(--accent);}
+  #setup-issues{background:#fff0ef;border:1px solid var(--red);padding:10px 14px;margin-bottom:10px;font-size:12.5px;color:var(--red);font-weight:700;}
+  #setup-issues:empty{display:none;}
+
+  /* ===== MOBILE (celular) ===== */
+  @media (max-width:640px){
+    main{padding:8px 8px 30px;}
+    .topbar{padding:8px 10px;}
+    .topbar-mid{display:none;}
+    .topbar-left h1{font-size:12px;}
+    .tabs{overflow-x:auto;max-width:100%;}
+    .tab-btn{padding:9px 11px;font-size:10.5px;white-space:nowrap;min-height:40px;}
+    .panel{padding:12px 12px;padding-bottom:90px;}
+    .panel h2{font-size:15px;}
+    .fields-grid{grid-template-columns:1fr 1fr;gap:8px;}
+    .meta-row{flex-direction:column;}
+    .meta-row .field{flex:1 1 auto;}
+    .sticky-save-bar{margin:18px -12px -12px;}
+    .ph-kpi-row{grid-template-columns:1fr 1fr;}
+    .stat-summary-row{flex-direction:column;}
+    .stat-summary-row .stat{border-right:none;border-bottom:1px solid var(--line);}
+    .checklist-item .seg button{font-size:12px;padding:12px 4px;}
+  }
+  @media (max-width:400px){
+    .fields-grid{grid-template-columns:1fr;}
+    .ph-kpi-row{grid-template-columns:1fr;}
+  }
+
+  /* ===== CONFIGURAÇÕES ===== */
+  .cfg-group-title{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:800;padding:14px 4px 6px;border-top:1px solid var(--line);}
+  .cfg-group-title:first-child{border-top:none;padding-top:4px;}
+  .cfg-ctrl{border:1px solid var(--line);margin-bottom:8px;background:var(--panel2);}
+  .cfg-ctrl-head{display:flex;align-items:center;gap:10px;padding:11px 12px;cursor:pointer;}
+  .cfg-ctrl-head input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);flex-shrink:0;}
+  .cfg-ctrl-head .name{font-size:13px;font-weight:700;flex:1;}
+  .cfg-ctrl-head .dashtag{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;background:#fff;border:1px solid var(--line-strong);padding:2px 6px;border-radius:3px;}
+  .cfg-ctrl-head .expand{font-size:11px;color:var(--accent);font-weight:700;}
+  .cfg-fields{padding:0 12px 10px 42px;display:none;}
+  .cfg-fields.open{display:block;}
+  .cfg-field-item{display:flex;align-items:center;gap:9px;padding:7px 0;font-size:12.5px;border-top:1px solid var(--line);}
+  .cfg-field-item:first-child{border-top:none;}
+  .cfg-field-item input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent);flex-shrink:0;}
+  .cfg-field-item-range{display:block;padding:9px 0;}
+  .cfg-field-row{display:flex;align-items:center;gap:9px;margin-bottom:6px;}
+  .cfg-range-row{display:flex;align-items:center;gap:6px;padding-left:26px;flex-wrap:wrap;}
+  .cfg-range-row label{font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;font-weight:700;margin-right:2px;}
+  .cfg-range-input{width:64px;padding:6px 7px;font-size:12.5px;border:1.5px solid var(--line-strong);border-radius:3px;}
+  .cfg-range-unit{font-size:10.5px;color:var(--muted);}
+  .cfg-range-reset{background:none;border:none;color:var(--accent);font-size:10.5px;cursor:pointer;text-decoration:underline;margin-left:4px;}
+  .cfg-range-hint{font-size:9.5px;color:#a3a7a4;padding-left:26px;margin-top:2px;}
+  .cfg-freq-row{display:flex;align-items:center;gap:10px;padding:0 12px 11px 42px;flex-wrap:wrap;}
+  .cfg-freq-row label{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;font-weight:700;}
+  .cfg-freq-input{display:flex;align-items:center;gap:7px;}
+  .cfg-freq-input input{width:70px;padding:7px 8px;font-size:14px;border:1.5px solid var(--line-strong);border-radius:3px;min-height:36px;}
+  .cfg-freq-input span{font-size:10.5px;color:var(--muted);}
+
+  /* ===== NOVO: pH pré-caleado ===== */
+  .ph-kpi-row .sp-card{background:#111214;color:#fff;border:1px solid #111214;cursor:default;}
+  .ph-kpi-row .sp-card:hover{background:#111214;}
+  .ph-kpi-row .sp-card .kpi-caption{color:#aab0ad;}
+  .ph-kpi-row .sp-card .kpi-value{color:#fff;}
+  .ph-kpi-row .sp-card .kpi-secondary{color:#c9cdd1;}
+  .chart-box{background:var(--panel);border:1px solid var(--line);padding:10px 12px;margin-bottom:14px;}
+  .chart-box h3{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:800;}
+  .chart-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:4px;}
+  .chart-legend span{display:inline-flex;align-items:center;gap:5px;}
+  .chart-box svg{width:100%;height:auto;display:block;}
+  .chart-box .chart-legend svg{width:12px;height:12px;display:inline-block;}
+  .adh-table{width:100%;border-collapse:collapse;font-size:12.5px;background:var(--panel);border:1px solid var(--line);margin-bottom:14px;}
+  .adh-table th{background:#1c1c1c;color:#fff;font-size:10px;text-transform:uppercase;letter-spacing:.04em;padding:8px;text-align:left;position:static;}
+  .adh-table td{padding:8px;border-bottom:1px solid var(--line);}
+  .adh-table .dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid #000;vertical-align:middle;margin-right:6px;}
+  .delta-info{background:var(--panel2);border:1px dashed var(--line-strong);padding:9px 11px;font-size:12px;color:var(--muted);margin-top:12px;}
+  .delta-info b{color:var(--text);}
+  .delta-info .bad{color:var(--red);font-weight:800;}
+  .only-m{display:none;font-size:13px;color:var(--muted);font-weight:400;}
+  .cal-info{font-size:15px;color:var(--muted);margin:2px 0 8px;padding:0 4px;}
+  .legend-box{background:var(--panel);border:1px solid var(--line);padding:12px 14px;margin-top:14px;}
+  .legend-box h3{margin:0 0 8px;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:800;}
+  .legend-row{font-size:14px;line-height:1.55;padding:4px 0;display:block;}
+  .legend-row .legend-swatch{margin-right:6px;}
+  .pc{font-weight:800;}
+  .kpi-cell.is-red .kpi-turno-val .unit{color:#ffe3e1;}
+  .kpi-cell.is-red .kpi-freq-val{border-top-color:#ffb3ae;}
+  .kpi-cell.is-red .pc{background:#fff;border-radius:3px;padding:0 6px;}
+  .kpi-freq-val{border-top:1px dashed var(--line);margin-top:4px;padding-top:3px;font-size:13px;color:var(--muted);}
+  .period-sel{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);}
+  .period-sel select{padding:6px 8px;font-size:12px;border:1.5px solid var(--line-strong);border-radius:3px;background:#fff;}
+  .cfg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;}
+  .cfg-note{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.45;}
+  .del-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;min-width:32px;min-height:32px;}
+  .del-btn:hover{color:var(--red);}
+  .req{color:var(--red);}
+  td.out{background:var(--red);color:#fff;font-weight:700;}
+
+  /* ===== FONTES MAIORES (leitura no celular) ===== */
+  .kpi-caption{font-size:12.5px;min-height:0;margin-bottom:4px;color:#3a3d3b;font-weight:700;line-height:1.25;}
+  .kpi-value{font-size:30px;}
+  .kpi-secondary{font-size:13px;}
+  .kpi-turno-lbl{font-size:12px;margin-top:8px;}
+  .kpi-turno-val{font-size:16px;}
+  .kpi-turno-lbl,.kpi-turno-val{display:grid;grid-template-columns:1fr 1fr 1fr 82px;align-items:baseline;}
+  .kpi-turno-lbl span,.kpi-turno-val span{text-align:center;}
+  .kpi-turno-val .unit{font-size:11px;text-align:left;padding-left:6px;white-space:nowrap;}
+  .freq-dot{width:13px;height:13px;}
+  .band-title{font-size:14px;padding:8px 12px;}
+  .band-title small{font-size:11.5px;}
+  .resumo-toolbar h2{font-size:13.5px;}
+  .status-legend{font-size:12px;}
+  .period-sel{font-size:13px;} .period-sel select{font-size:14px;}
+  .chart-box h3{font-size:12.5px;}
+  .chart-legend{font-size:13px;}
+  .adh-table{font-size:14px;} .adh-table th{font-size:11.5px;}
+  .sf-label{font-size:11px;} .sf-val{font-size:20px;}
+  .sf-turnos .t-lbl{font-size:11px;} .sf-turnos .t-val{font-size:18px;}
+  .field label{font-size:12px;}
+  .num-field label{font-size:12.5px;} .num-field .spec{font-size:11px;}
+  .section-label{font-size:12.5px;}
+  .delta-info{font-size:14px;}
+  .panel .sub{font-size:13.5px;} .panel h2{font-size:18px;}
+  table{font-size:13.5px;} thead th{font-size:11px;}
+  .cfg-note{font-size:13px;}
+  .tab-btn{font-size:12.5px;}
+  .topbar-left small{font-size:12px;}
+  .topbar-left h1{font-size:14px;}
+  .btn-secondary{font-size:14px;}
+  @media (max-width:640px){
+    .kpi-value{font-size:34px;}
+    .kpi-caption{font-size:14px;}
+    .kpi-secondary{font-size:14px;}
+    .kpi-turno-lbl{font-size:13px;}
+    .kpi-turno-val{font-size:18px;}
+    .kpi-cell{padding:9px 10px 10px;}
+    .topbar-right{width:100%;}
+    .tabs{width:100%;}
+    .tab-btn{flex:1;font-size:12px;padding:10px 4px;letter-spacing:0;}
+    .adh-table th,.adh-table td{padding:7px 5px;}
+    .adh-table th{font-size:10px;}
+    .adh-table{font-size:13.5px;}
+    .topbar-left h1{font-size:14.5px;}
+    .band-title{font-size:15px;}
+    .status-legend{font-size:12.5px;}
+  }
+
+  /* ===== FONTES AINDA MAIORES (v2) ===== */
+  body{font-size:17px;}
+  .kpi-caption{font-size:14px;}
+  .kpi-value{font-size:38px;}
+  .kpi-secondary{font-size:15px;}
+  .kpi-turno-lbl{font-size:14px;}
+  .kpi-turno-val{font-size:21px;}
+  .kpi-turno-val .unit{font-size:12.5px;}
+  .kpi-freq-val{font-size:19px;}
+  .kpi-cell{padding:12px 14px 12px;}
+  .band-title{font-size:16.5px;}
+  .band-title small{font-size:13px;}
+  .resumo-toolbar h2{font-size:15px;}
+  .period-sel{font-size:15px;} .period-sel select{font-size:16px;min-height:42px;}
+  .chart-box h3{font-size:14px;}
+  .chart-legend{font-size:14.5px;}
+  .adh-table{font-size:16px;} .adh-table th{font-size:12px;}
+  .sf-label{font-size:12.5px;} .sf-val{font-size:24px;}
+  .sf-turnos .t-lbl{font-size:12.5px;} .sf-turnos .t-val{font-size:21px;}
+  .legend-box h3{font-size:14px;} .legend-row{font-size:16px;}
+  .field label{font-size:13.5px;}
+  .field input,.field select,.field textarea{font-size:19px;min-height:52px;}
+  .num-field input{font-size:22px;}
+  .num-field label{font-size:14px;} .num-field .spec{font-size:12.5px;}
+  .section-label{font-size:14px;}
+  .seg button{font-size:16px;min-height:54px;}
+  .btn-primary{font-size:17px;min-height:56px;}
+  .btn-secondary{font-size:15.5px;min-height:50px;}
+  .delta-info{font-size:16px;}
+  .panel h2{font-size:21px;} .panel .sub{font-size:15px;}
+  table{font-size:15px;} thead th{font-size:12px;}
+  .cfg-note{font-size:14.5px;}
+  .tab-btn{font-size:14px;}
+  .topbar-left h1{font-size:16px;} .topbar-left small{font-size:13px;}
+  .logo-badge{font-size:13px;}
+  .page-foot{font-size:12.5px;}
+  @media (max-width:640px){
+    .kpi-value{font-size:42px;}
+    .kpi-caption{font-size:15px;}
+    .kpi-secondary{font-size:16px;}
+    .kpi-turno-lbl{font-size:15px;}
+    .kpi-turno-val{font-size:23px;}
+    .kpi-turno-val .unit{font-size:12px;}
+    .kpi-freq-val{font-size:21px;}
+    .tab-btn{font-size:12.5px;padding:12px 2px;}
+    .topbar-left h1{font-size:15.5px;}
+    .band-title{font-size:17px;}
+    .adh-table{font-size:15px;}
+    .adh-table th{font-size:11px;}
+    .fields-grid{grid-template-columns:1fr;}
+    .kpi-turno-lbl,.kpi-turno-val{grid-template-columns:1fr 1fr 1fr 74px;}
+    .ph-kpi-row{grid-template-columns:1fr;}
+    .sf-block{padding:8px 10px;min-width:0;}
+    .sf-turnos{gap:8px;}
+    .sf-block-turnos{flex:1 1 100%;border-right:none;border-top:1px solid var(--line);}
+    .sf-turnos{justify-content:space-around;}
+    .adh-table th:nth-child(2),.adh-table td:nth-child(2),.adh-table th:nth-child(6),.adh-table td:nth-child(6){display:none;}
+    .only-m{display:inline;}
+    .adh-table td:first-child{line-height:1.35;}
+    .adh-table td,.adh-table th{white-space:normal;}
+    .adh-table{font-size:14.5px;}
+    .adh-table th{font-size:10.5px;}
+    .only-m{font-size:12px;}
+    .sf-turnos .t-val{font-size:19px;}
+    .sf-val{font-size:22px;}
+  }
+
+  /* ===== FERMENTO: extras ===== */
+  .alert-box{background:var(--panel);border:1px solid var(--line);margin-bottom:14px;}
+  .alert-box h3{margin:0;padding:8px 12px;background:#111214;color:#fff;font-size:14px;text-transform:uppercase;letter-spacing:.05em;}
+  .alert-item{padding:10px 12px;border-top:1px solid var(--line);font-size:16px;line-height:1.35;border-left:6px solid #c48a00;}
+  .alert-item.red{border-left-color:#d4160d;background:#fff1f0;}
+  .alert-item.amber{background:#fff9e6;}
+  .alert-item.ok{border-left-color:#177a3a;background:#effaf2;}
+  .alert-item b.d{display:inline-block;background:#111;color:#fff;padding:0 7px;margin-right:6px;border-radius:3px;}
+  .kpi-trend{font-size:13.5px;color:var(--muted);font-weight:600;margin-top:6px;line-height:1.4;}
+  .kpi-cell.is-red .kpi-trend{color:#ffd9d6;}
+  .seg-wrap{flex-wrap:wrap;}
+  .seg-wrap button{flex:1 1 30%;min-height:48px;font-size:15px;border-top:1px solid var(--line);}
+  .sci{display:flex;gap:6px;align-items:center;}
+  .sci input:first-child{flex:1 1 60%;min-width:0;}
+  .sci input:last-child{flex:1 1 30%;min-width:0;}
+  .sci span{font-weight:700;color:var(--muted);white-space:nowrap;}
+  .rec-list .rec-item{padding:10px 12px;border-top:1px solid var(--line);font-size:16px;line-height:1.4;}
+  .rec-list .rec-item small{display:block;color:var(--muted);font-size:13.5px;}
+  .rec-list .pend{color:#a35b00;font-weight:700;}
+  .calc-res{background:var(--panel2);border:1px solid var(--line);padding:10px 12px;margin-top:10px;font-size:17px;line-height:1.5;}
+  .calc-res b{font-size:20px;}
+  .calc-res .bad{color:#d4160d;} .calc-res .good{color:#177a3a;}
+  .hide{display:none !important;}
+  .cf-box{background:var(--panel2);border:1px solid var(--line);padding:10px 12px;margin-top:10px;font-size:16px;line-height:1.45;}
+  .ph-kpi-row .kpi-caption{font-size:15px;}
+  .sci-field .sci input{font-size:20px;}
+</style>
+</head>
+<body>
+
+<div id="setup-banner" class="hidden">
+  <div class="setup-box">
+    <h1>⚙️ Configuração necessária</h1>
+    <p>Este painel precisa do arquivo <code>config.js</code>, na <b>mesma pasta</b> deste HTML, com as credenciais do Firebase (o mesmo do painel de pH).</p>
+    <div id="setup-issues"></div>
+    <ol>
+      <li>Use o mesmo <code>config.js</code> do painel de pH (mesma pasta do HTML).</li>
+      <li>Nenhum banco novo é necessário: os dados ficam nos documentos <code>records/fermento_micro</code> e <code>records/fermento_acoes</code> e a configuração em <code>app_config/fermento_micro</code>.</li>
+      <li>As regras do Firestore que já liberam <code>records</code> e <code>app_config</code> servem para este painel.</li>
+    </ol>
+  </div>
+</div>
+
+<div id="app-root" class="hidden">
+<header>
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="logo-badge">Processo</div>
+      <div>
+        <h1>Controle Microbiológico do Fermento</h1>
+        <small id="sub-status">Carregando dados...</small>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="resumo">Monitoramento</button>
+        <button class="tab-btn" data-tab="lancar">Lançar</button>
+        <button class="tab-btn" data-tab="config">Configurações</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="tab-resumo">
+    <div class="resumo-toolbar">
+      <h2>Fermento por dorna — análises microbiológicas</h2>
+      <div class="period-sel">Período:
+        <select id="period-sel">
+          <option value="1">últimas 24 h</option>
+          <option value="3">3 dias</option>
+          <option value="7" selected>7 dias</option>
+          <option value="30">30 dias</option>
+        </select>
+      </div>
+    </div>
+    <div id="alerts"></div>
+    <div id="dornas"></div>
+    <div class="band-title">Tendências <small>uma linha por dorna</small></div>
+    <div class="chart-box"><h3>Viabilidade (%)</h3><div class="chart-area" id="ch1"></div><div class="chart-legend" id="lg1"></div></div>
+    <div class="chart-box"><h3>Contaminação (%)</h3><div class="chart-area" id="ch2"></div><div class="chart-legend" id="lg2"></div></div>
+    <div class="chart-box"><h3>Outra variável</h3>
+      <div class="seg seg-wrap" id="chart-var" style="margin-bottom:8px;"></div>
+      <div class="chart-area" id="ch3"></div><div class="chart-legend" id="lg3"></div></div>
+    <div class="band-title">Ações e pendências recentes <small>do registro de ações</small></div>
+    <div class="alert-box rec-list" id="acoes-recent"></div>
+    <div class="band-title">Frequência das análises por dorna <small id="adh-sub"></small></div>
+    <div id="adh"></div>
+    <div id="status-footer" class="status-footer"></div>
+    <div class="legend-box">
+      <h3>Legenda</h3>
+      <div class="legend-row"><span class="legend-swatch" style="background:#fff;"></span> Caixa branca: último valor dentro da faixa de controle</div>
+      <div class="legend-row"><span class="legend-swatch" style="background:var(--red);"></span> Caixa vermelha: último valor fora da faixa</div>
+      <div class="legend-row"><b>TA / TB / TC</b>: turnos A, B e C. “na faixa %” é o % das análises daquele turno dentro da faixa de controle.</div>
+      <div class="legend-row"><b>Cor dos números</b>:
+        <b style="color:#177a3a;">verde = acima de 90%</b> ·
+        <b style="color:#c48a00;">amarelo = de 60% a 90%</b> ·
+        <b style="color:#d4160d;">vermelho = abaixo de 60%</b> ·
+        <b style="color:#8a8f8c;">— = sem faixa ou sem dados</b></div>
+      <div class="legend-row"><b>Δ ant.</b>: variação em relação à análise anterior da mesma dorna. <b>Δ início</b>: variação em relação ao início do armazenamento (análise marcada como “Início do armazenamento”; sem marcação, a primeira do período).</div>
+      <div class="legend-row"><b>Frequência</b>: a POP pede no mínimo 1 análise por dia por dorna. O % é de dias do período que cumpriram a meta (o dia de hoje só conta quando já cumpriu).</div>
+      <div class="legend-row"><b>Alertas</b> seguem a POP de conservação: ureia se viabilidade &lt; 40%, subida de acidez (avisar supervisão e avaliar recentrifugação), contaminação, floculação, amostra sem homogeneização, água fora do limite e análise atrasada. Os limites são ajustáveis em Configurações.</div>
+    </div>
+  </section>
+
+  <section id="tab-lancar" class="hidden">
+    <div class="seg" id="lancar-switch" style="margin-bottom:12px;">
+      <button type="button" data-m="ana">Análise</button>
+      <button type="button" data-m="acao">Ação</button>
+      <button type="button" data-m="calc">Cálculos</button>
+    </div>
+    <div class="panel">
+      <h2 id="lancar-title"></h2>
+      <div class="sub" id="lancar-sub"></div>
+      <div id="form-body"></div>
+    </div>
+    <div class="panel" id="hist-panel" style="margin-top:14px;padding-bottom:16px;">
+      <h2>Últimos lançamentos</h2>
+      <div class="sub" id="lancar-hist-sub"></div>
+      <div id="history"></div>
+    </div>
+  </section>
+
+  <section id="tab-config" class="hidden">
+    <div class="panel" style="padding-bottom:16px;">
+      <h2>Configurações do controle microbiológico</h2>
+      <div class="sub">Valem para todos os usuários. Os limites abaixo são valores iniciais sugeridos (a POP não define faixas numéricas para todas as variáveis): ajuste conforme a rotina da usina. Deixe em branco para não ter limite.</div>
+      <div class="section-label">Dornas controladas</div>
+      <div class="cfg-grid">
+        <div class="field"><label>Dornas (separe por vírgula)</label><input type="text" id="cfg-dornas" placeholder="2, 3"></div>
+        <div class="field"><label>Análises mínimas por dia (por dorna)</label><input type="text" inputmode="numeric" id="cfg-minday"></div>
+      </div>
+      <div class="section-label" style="margin-top:20px;">Faixas de controle</div>
+      <div id="cfg-ranges" class="cfg-grid"></div>
+      <div class="section-label" style="margin-top:20px;">Alertas de tendência (variação em relação à análise anterior)</div>
+      <div class="cfg-grid">
+        <div class="field"><label>Queda de viabilidade (pontos %)</label><input type="text" inputmode="decimal" id="cfg-viabq"></div>
+        <div class="field"><label>Alta de contaminação (pontos %)</label><input type="text" inputmode="decimal" id="cfg-contr"></div>
+        <div class="field"><label>Alta de acidez</label><input type="text" inputmode="decimal" id="cfg-acidr"></div>
+        <div class="field"><label>Variação de pH (±)</label><input type="text" inputmode="decimal" id="cfg-phv"></div>
+        <div class="field"><label>Variação de álcool (± %)</label><input type="text" inputmode="decimal" id="cfg-alcv"></div>
+      </div>
+      <div class="section-label" style="margin-top:20px;">Parâmetros da POP</div>
+      <div class="cfg-grid">
+        <div class="field"><label>Viabilidade que sugere ureia (%)</label><input type="text" inputmode="decimal" id="cfg-urea"></div>
+        <div class="field"><label>Diluição mínima (% concentração)</label><input type="text" inputmode="decimal" id="cfg-dilmin"></div>
+        <div class="field"><label>Diluição máxima (% concentração)</label><input type="text" inputmode="decimal" id="cfg-dilmax"></div>
+        <div class="field"><label>Água: máximo UFC/mL</label>
+          <div class="sci"><input type="text" inputmode="decimal" id="cfg-agua-m" placeholder="1"><span>×10^</span><input type="text" inputmode="numeric" id="cfg-agua-e" placeholder="3"></div></div>
+        <div class="field"><label>CF “Bom” a partir de</label><input type="text" inputmode="decimal" id="cfg-cfbom"></div>
+        <div class="field"><label>CF “Regular” a partir de</label><input type="text" inputmode="decimal" id="cfg-cfreg"></div>
+        <div class="field"><label>Redução mínima da contaminação (vezes)</label><input type="text" inputmode="decimal" id="cfg-reduc"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" id="cfg-save">Salvar configurações</button>
+        <span class="save-msg" id="cfg-msg">✓ Salvo</span>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:14px;padding-bottom:16px;">
+      <h2>Dados</h2>
+      <div class="sub">Os lançamentos do boletim “Acompanhamento Análise Fermento Microbiologia das Dornas 2026” (30/11 a 03/12) já foram importados na primeira abertura. O botão abaixo reimporta sem duplicar. Os dados de exemplo são fictícios, só para testar.</div>
+      <div class="btn-row" style="margin-top:0;">
+        <button class="btn-secondary" id="btn-import">Reimportar dados do boletim</button>
+        <button class="btn-secondary" id="btn-seed-demo">Carregar dados de exemplo</button>
+        <button class="btn-secondary" id="btn-clear-all">Apagar todos os lançamentos</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page-foot">Dados armazenados no Firebase e compartilhados em tempo real entre todos que acessam este site.</footer>
+</main>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+const CONFIG_OK = typeof FIREBASE_CONFIG !== 'undefined' && FIREBASE_CONFIG.apiKey !== 'SUA_API_KEY_AQUI' && FIREBASE_CONFIG.projectId !== 'SEU_PROJETO';
+let db = null;
+if(CONFIG_OK){
+  try{ firebase.initializeApp(FIREBASE_CONFIG); db = firebase.firestore(); }
+  catch(e){ console.error('Erro ao iniciar Firebase', e); }
+}
+
+const REC_COL = 'records', DOC_ANA = 'fermento_micro', DOC_ACAO = 'fermento_acoes';
+const CFG_COL = 'app_config', CFG_DOC = 'fermento_micro';
+
+/* Variáveis do boletim. rng = tem faixa de controle; sci = valor em notação científica. */
+const VARS = [
+  { k:'viab',   name:'Viabilidade',   unit:'%', dec:1, rng:true },
+  { k:'contam', name:'Contaminação',  unit:'%', dec:2, rng:true },
+  { k:'brot',   name:'Brotamento',    unit:'%', dec:2, rng:true },
+  { k:'ph',     name:'pH',            unit:'',  dec:2, rng:true },
+  { k:'acid',   name:'Acidez',        unit:'',  dec:2, rng:true },
+  { k:'alc',    name:'Álcool',        unit:'%', dec:2, rng:true },
+  { k:'pop',    name:'População',     unit:'/mL', sci:true, scale:1e8, rng:true },
+  { k:'bast',   name:'Bastonetes',    unit:'/mL', sci:true, scale:1e7, rng:true },
+];
+const VAR = {}; VARS.forEach(v=> VAR[v.k]=v);
+const DORNA_COLORS = ['#1c1c1c','#e8720c','#2b6cb0','#7b3fa0','#1f8a4c','#b3261e'];
+const DORNA_SHAPES = ['circle','sq','tri','circle','sq','tri'];
+
+const PONTOS = [
+  ['inicio','Início do armazenamento'], ['pre','Pré-parada'], ['pos','Pós-centrífuga'],
+  ['arm','Armazenado'], ['retorno','Retorno da moagem'], ['recebido','Recebido de outra unidade'],
+];
+const PONTO_NAME = {}; PONTOS.forEach(p=> PONTO_NAME[p[0]] = p[1]);
+const FLOCS = [['nao','Não'],['leve','Leve'],['mod','Moderada'],['alta','Alta']];
+const FLOC_NAME = {}; FLOCS.forEach(f=> FLOC_NAME[f[0]] = f[1]);
+
+/* Valores iniciais SUGERIDOS (ajustáveis em Configurações) — a POP não fixa faixas numéricas para todas. */
+const DEFAULT_CFG = {
+  dornas: ['2','3'],
+  minPerDay: 1,
+  rng: {
+    viab:   { min:80,  max:100 },
+    contam: { min:0,   max:10 },
+    brot:   { min:0,   max:10 },
+    ph:     { min:3.0, max:4.5 },
+    acid:   { min:0,   max:2.0 },
+    alc:    { min:0,   max:3.0 },
+    pop:    { min:null, max:null },
+    bast:   { min:0,   max:1e8 },
+  },
+  alert: { viabQ:5, contR:3, acidR:0.3, phV:0.5, alcV:0.5 },
+  ureiaViab: 40, dilMin: 30, dilMax: 45, aguaMax: 1000, cfBom: 2.0, cfReg: 1.5, reducMin: 10,
+};
+let CFG = JSON.parse(JSON.stringify(DEFAULT_CFG));
+let DATA = [], ACOES = [];
+let lancarMode = 'ana', periodDays = 7, currentTab = 'resumo', connState = 'connecting', chartVar = 'ph';
+let seeded = false;
+
+const SHIFT_DEFS = { A:{startH:7,startM:0,endH:15,endM:20}, B:{startH:15,startM:21,endH:23,endM:30}, C:{startH:23,startM:31,endH:7,endM:19} };
+
+/* ---------- utilidades ---------- */
+const $ = (sel, root)=> (root||document).querySelector(sel);
+const isNum = v => typeof v==='number' && isFinite(v);
+function pad(n){ return String(n).padStart(2,'0'); }
+function fmt(n, d){ return isNum(n) ? n.toFixed(d===undefined?2:d).replace('.',',') : '—'; }
+function fmtSigned(n, d){ return isNum(n) ? (n>0?'+':'') + fmt(n,d) : '—'; }
+function parseNum(s){
+  if(s===null || s===undefined) return null;
+  const t = String(s).trim().replace(',','.');
+  if(t==='') return null;
+  const n = Number(t);
+  return isFinite(n) ? n : NaN;
+}
+function esc(s){ return String(s===null||s===undefined?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function todayStr(d){ d=d||new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function hhmm(d){ d=d||new Date(); return pad(d.getHours())+':'+pad(d.getMinutes()); }
+function tsFrom(dateStr, time){
+  const p = String(dateStr).split('-').map(Number), q = String(time).split(':').map(Number);
+  return new Date(p[0], p[1]-1, p[2], q[0], q[1], 0, 0).getTime();
+}
+function fmtDT(ts){ const d=new Date(ts); return pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+hhmm(d); }
+function turnoForTs(ts){
+  const d = new Date(ts); const m = d.getHours()*60 + d.getMinutes();
+  if(m>=420 && m<=920) return 'A';
+  if(m>=921 && m<=1410) return 'B';
+  return 'C';
+}
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+const SUP = {'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻'};
+function fmtSci(v){
+  if(!isNum(v) || v<=0) return '—';
+  let e = Math.floor(Math.log10(v)), m = v/Math.pow(10,e);
+  m = Math.round(m*100)/100; if(m>=10){ m = m/10; e += 1; }
+  return fmt(m,2) + '×10' + String(e).split('').map(c=>SUP[c]||c).join('');
+}
+function fmtVar(k, v){
+  const d = VAR[k]; if(!isNum(v)) return '—';
+  return d.sci ? fmtSci(v) : fmt(v, d.dec);
+}
+function sciField(id, label, spec){
+  return `<div class="field num-field sci-field"><label><span>${label}</span>${spec?`<span class="spec">${spec}</span>`:''}</label>
+    <div class="sci"><input type="text" inputmode="decimal" autocomplete="off" id="${id}-m" placeholder="1,24"><span>×10^</span><input type="text" inputmode="numeric" autocomplete="off" id="${id}-e" placeholder="8"></div></div>`;
+}
+function readSci(id, root){
+  const m = parseNum($('#'+id+'-m', root).value), e = parseNum($('#'+id+'-e', root).value);
+  if(m===null && e===null) return null;
+  if(!isNum(m) || !isNum(e) || m<=0 || Math.round(e)!==e) return NaN;
+  return m*Math.pow(10,e);
+}
+function setSci(id, v, root){
+  if(!isNum(v) || v<=0) return;
+  let e = Math.floor(Math.log10(v)), m = Math.round(v/Math.pow(10,e)*100)/100; if(m>=10){ m/=10; e++; }
+  $('#'+id+'-m', root).value = String(m).replace('.',','); $('#'+id+'-e', root).value = String(e);
+}
+
+/* ---------- faixas ---------- */
+function rangeOf(k){ return CFG.rng[k] || {min:null,max:null}; }
+function isOut(k, v){
+  if(!isNum(v)) return false;
+  const r = rangeOf(k);
+  return (isNum(r.min) && v < r.min-1e-9) || (isNum(r.max) && v > r.max+1e-9);
+}
+function dornasList(){
+  const l = (CFG.dornas||[]).map(String);
+  DATA.concat(ACOES).forEach(r=>{ const d = r.dorna===undefined||r.dorna===null?'':String(r.dorna); if(d && d!=='Todas' && !l.includes(d)) l.push(d); });
+  return l;
+}
+function dornaColor(d){ const i = dornasList().indexOf(String(d)); return DORNA_COLORS[(i<0?0:i)%DORNA_COLORS.length]; }
+function dornaShape(d){ const i = dornasList().indexOf(String(d)); return DORNA_SHAPES[(i<0?0:i)%DORNA_SHAPES.length]; }
+
+/* ---------- Firestore ---------- */
+function mergeCfg(d){
+  const c = JSON.parse(JSON.stringify(DEFAULT_CFG));
+  if(!d) return c;
+  Object.keys(d).forEach(k=>{
+    if(k==='rng'){ VARS.forEach(v=>{ if(d.rng && d.rng[v.k]) c.rng[v.k] = { ...c.rng[v.k], ...d.rng[v.k] }; }); }
+    else if(k==='alert'){ c.alert = { ...c.alert, ...d.alert }; }
+    else c[k] = d[k];
+  });
+  if(!Array.isArray(c.dornas) || !c.dornas.length) c.dornas = DEFAULT_CFG.dornas.slice();
+  return c;
+}
+async function loadConfig(){
+  if(!db) return;
+  try{
+    const snap = await db.collection(CFG_COL).doc(CFG_DOC).get();
+    if(snap.exists){ const d = snap.data(); CFG = mergeCfg(d); seeded = !!d.seeded; }
+  }catch(e){ console.error('loadConfig', e); }
+}
+async function saveConfig(){
+  if(!db) return false;
+  try{ await db.collection(CFG_COL).doc(CFG_DOC).set({ ...CFG, seeded: seeded }); return true; }
+  catch(e){ console.error('saveConfig', e); return false; }
+}
+async function appendRecords(recs, doc){
+  if(!db) return false;
+  try{ await db.collection(REC_COL).doc(doc||DOC_ANA).set({ items: firebase.firestore.FieldValue.arrayUnion(...recs) }, { merge:true }); return true; }
+  catch(e){ console.error('appendRecords', e); return false; }
+}
+async function removeRecord(rec, doc){
+  if(!db) return false;
+  try{ await db.collection(REC_COL).doc(doc||DOC_ANA).set({ items: firebase.firestore.FieldValue.arrayRemove(rec) }, { merge:true }); return true; }
+  catch(e){ console.error('removeRecord', e); return false; }
+}
+async function clearRecords(doc){
+  if(!db) return false;
+  try{ await db.collection(REC_COL).doc(doc).set({ items: [] }); return true; }
+  catch(e){ console.error('clearRecords', e); return false; }
+}
+let snapCount = 0;
+function subscribeDoc(doc, setter){
+  db.collection(REC_COL).doc(doc).onSnapshot(snap=>{
+    const d = snap.exists ? snap.data() : null;
+    setter((d && Array.isArray(d.items)) ? d.items.slice().sort((a,b)=>(a._ts||0)-(b._ts||0)) : []);
+    connState = 'ok'; snapCount++;
+    renderTopbar(); renderResumo(); renderHistory();
+    if(doc===DOC_ANA) maybeAutoSeed(snap.exists);
+  }, err=>{ console.error('onSnapshot', doc, err); connState = 'error'; renderTopbar(); });
+}
+function subscribeRecords(){
+  if(!db) return;
+  subscribeDoc(DOC_ANA, v=>{ DATA = v; });
+  subscribeDoc(DOC_ACAO, v=>{ ACOES = v; });
+}
+
+/* ---------- importação do boletim (dados da imagem) ---------- */
+const S = (m,e)=> m*Math.pow(10,e);
+/* [data, hora, analista, dorna, brot, pop, bast, viab, contam, ph, alc, acid, fermMl] */
+const BOLETIM = [
+  ['2026-11-30','08:00','Samara','2', 4.823,S(1.24,8),S(5.54,7),84.51, 2.24,5.12,8.02,2.19, 6.00],
+  ['2026-12-01','08:00','Samara','3', 4.464,S(4.03,8),S(6.05,7),83.17, 6.65,4.80,7.70,2.21,10.00],
+  ['2026-12-02','02:00','Ana Cristina','2',3.374,S(1.04,9),S(6.98,7),83.16,14.94,3.20,1.62,1.33,25.00],
+  ['2026-12-02','05:00','Ana Cristina','3',4.012,S(1.29,9),S(6.57,7),81.82,19.72,3.34,1.54,1.02,23.91],
+  ['2026-12-02','14:00','Vanessa','2',6.940,S(1.23,9),S(7.39,7),84.99,16.66,3.61,1.66,1.26,20.83],
+  ['2026-12-02','14:00','Mariana','3',4.638,S(1.51,9),S(1.46,8),80.61,10.34,3.72,1.56,1.01,25.51],
+  ['2026-12-03','00:30','Ana Cristina','2',4.375,S(1.28,9),S(1.00,8),81.84,12.72,3.88,1.84,1.28,27.00],
+  ['2026-12-03','00:30','Ana Cristina','3',4.848,S(1.32,9),S(1.12,8),82.91,11.68,4.04,1.66,0.98,23.23],
+  ['2026-12-03','07:10','Beatriz','2',4.688,S(1.15,9),S(9.96,7),83.55,11.56,3.76,1.84,1.16,23.16],
+  ['2026-12-03','07:10','Beatriz','3',5.325,S(1.21,9),S(1.16,8),77.70,10.48,3.89,1.70,1.00,25.51],
+];
+function boletimRecords(){
+  return BOLETIM.map((b,i)=>{
+    const ts = tsFrom(b[0], b[1]);
+    return {
+      _id:'boletim-'+(i+1), _date:b[0], _hora:b[1], _ts:ts, _turno:turnoForTs(ts), _origem:'boletim',
+      analista:b[2], dorna:b[3], brot:b[4], pop:b[5], bast:b[6], viab:b[7], contam:b[8], ph:b[9], alc:b[10], acid:b[11], ferm_ml:b[12],
+      observacao:'Importado do boletim Excel (2026)',
+    };
+  });
+}
+async function importBoletim(){
+  const ok = await appendRecords(boletimRecords(), DOC_ANA);
+  if(ok){ seeded = true; await saveConfig(); }
+  return ok;
+}
+let autoSeedTried = false;
+async function maybeAutoSeed(exists){
+  if(autoSeedTried || seeded) return;
+  autoSeedTried = true;
+  if(DATA.length===0) await importBoletim(); else { seeded = true; await saveConfig(); }
+}
+
+/* ---------- cores por % ---------- */
+function pctColor(p){
+  if(p===null || p===undefined) return '#8a8f8c';
+  if(p>90) return '#177a3a';
+  if(p>=60) return '#c48a00';
+  return '#d4160d';
+}
+function pctSpan(p){ return `<span class="pc" style="color:${pctColor(p)};">${p===null||p===undefined?'—':p}</span>`; }
+
+/* ---------- dados ---------- */
+function periodRecords(){ const c = Date.now() - periodDays*86400000; return DATA.filter(r=> r._ts>=c); }
+function byDorna(recs, d){ return recs.filter(r=> String(r.dorna)===String(d)); }
+function statsOf(vals){
+  if(!vals.length) return null;
+  return { mean: vals.reduce((a,b)=>a+b,0)/vals.length, min: Math.min(...vals), max: Math.max(...vals), n: vals.length };
+}
+function lastN(recs, k, n){ const o=[]; for(let i=recs.length-1;i>=0 && o.length<n;i--){ if(isNum(recs[i][k])) o.push(recs[i]); } return o; }
+function pctInRange(recs, k, turno){
+  const v = recs.filter(r=>r._turno===turno).map(r=>r[k]).filter(isNum);
+  if(!v.length) return null;
+  return Math.round(v.filter(x=>!isOut(k,x)).length/v.length*100);
+}
+function startRec(d, k, recsPeriod){
+  const all = byDorna(DATA, d);
+  for(let i=all.length-1;i>=0;i--){ if(all[i].ponto==='inicio' && isNum(all[i][k])) return all[i]; }
+  const f = recsPeriod.find(r=>isNum(r[k]));
+  return f || null;
+}
+
+/* ---------- alertas (POP) ---------- */
+function alertsFor(d){
+  const out = [];
+  const all = byDorna(DATA, d);
+  const add = (lvl, msg)=> out.push({ d, lvl, msg });
+  if(!all.length){ add('amber','sem nenhuma análise lançada.'); return out; }
+  const last = all[all.length-1];
+  const hrs = (Date.now()-last._ts)/3600000;
+  const limH = 24/Math.max(1,CFG.minPerDay);
+  if(hrs > limH*1.5) add('red', `última análise há ${Math.floor(hrs)} h (${fmtDT(last._ts)}): a POP pede no mínimo ${CFG.minPerDay} análise(s) por dia.`);
+  else if(hrs > limH) add('amber', `última análise há ${Math.floor(hrs)} h (${fmtDT(last._ts)}): programe a próxima análise.`);
+  VARS.forEach(v=>{
+    const L = lastN(all, v.k, 2); if(!L.length) return;
+    const cur = L[0][v.k], prev = L[1] ? L[1][v.k] : null;
+    if(v.k==='viab' && cur < CFG.ureiaViab) add('red', `viabilidade ${fmt(cur,1)}% abaixo de ${fmt(CFG.ureiaViab,0)}%: avaliar ureia (ref. 100 ppm sobre o volume de fermento armazenado, ureia diluída 1:3 em água).`);
+    else if(isOut(v.k, cur)) add('amber', `${v.name} ${fmtVar(v.k,cur)} fora da faixa (${rangeTxt(v.k)}).`);
+    if(prev!==null){
+      const dlt = cur - prev;
+      if(v.k==='viab' && -dlt >= CFG.alert.viabQ) add('amber', `viabilidade caiu ${fmt(-dlt,1)} pontos desde a análise anterior (${fmt(prev,1)} → ${fmt(cur,1)}%).`);
+      if(v.k==='contam' && dlt >= CFG.alert.contR) add('red', `contaminação subiu ${fmt(dlt,2)} pontos (${fmt(prev)} → ${fmt(cur)}%): verificar água, armazenamento e dosagens anteriores; avaliar tratamento ou recentrifugação.`);
+      if(v.k==='acid' && dlt >= CFG.alert.acidR) add('red', `subida significativa de acidez (${fmt(prev)} → ${fmt(cur)}): avisar a supervisão e avaliar recentrifugação.`);
+      if(v.k==='ph' && Math.abs(dlt) >= CFG.alert.phV) add('amber', `pH variou ${fmtSigned(dlt)} (${fmt(prev)} → ${fmt(cur)}).`);
+      if(v.k==='alc' && Math.abs(dlt) >= CFG.alert.alcV) add('amber', `álcool variou ${fmtSigned(dlt)} pontos (${fmt(prev)} → ${fmt(cur)}%).`);
+    }
+  });
+  if(last.floc==='alta' || last.floc==='mod') add('amber', `floculação/aglomeração ${FLOC_NAME[last.floc].toLowerCase()} na última análise: pode dificultar a centrifugação (testar pH em alíquotas e registrar).`);
+  if(last.homog==='nao') add('amber', 'última amostra coletada sem homogeneização: avisar o laboratório e registrar a condição.');
+  return out;
+}
+function rangeTxt(k){
+  const r = rangeOf(k), d = VAR[k];
+  const f = x => d.sci ? fmtSci(x) : fmt(x, d.dec);
+  if(isNum(r.min) && isNum(r.max)) return f(r.min)+' a '+f(r.max);
+  if(isNum(r.max)) return 'máx '+f(r.max);
+  if(isNum(r.min)) return 'mín '+f(r.min);
+  return 'sem limite';
+}
+function waterAlerts(){
+  const w = ACOES.filter(a=>a.tipo==='agua' && isNum(a.ufc));
+  if(!w.length) return [];
+  const l = w[w.length-1];
+  return l.ufc > CFG.aguaMax ? [{ d:'Água', lvl:'amber', msg:`última análise de água (${fmtDT(l._ts)}): ${fmtSci(l.ufc)} UFC/mL, acima do limite ${fmtSci(CFG.aguaMax)}${l.trat?` — tratamento: ${esc(l.trat)}`:''}.` }] : [];
+}
+function reducAlerts(){
+  const o = [];
+  ACOES.filter(a=>a.tipo==='centrif' && isNum(a.antes) && isNum(a.depois)).slice(-3).forEach(a=>{
+    const f = a.antes / a.depois;
+    if(f < CFG.reducMin) o.push({ d:a.dorna||'Centrífuga', lvl:'amber', msg:`centrifugação de ${fmtDT(a._ts)}: contaminação ${fmtSci(a.antes)} → ${fmtSci(a.depois)} (redução de ${fmt(f,1)}×, abaixo de ${fmt(CFG.reducMin,0)}×). Avaliar recentrifugação.` });
+  });
+  return o;
+}
+
+/* ---------- frequência de análises ---------- */
+function adherence(d){
+  const rs = byDorna(DATA, d); if(!rs.length) return null;
+  const first = new Date(rs[0]._ts); first.setHours(0,0,0,0);
+  const cut = new Date(Date.now()-periodDays*86400000); cut.setHours(0,0,0,0);
+  const day0 = new Date(Math.max(first.getTime(), cut.getTime()));
+  const today = new Date(); today.setHours(0,0,0,0);
+  const cnt = {}; rs.forEach(r=>{ const k=todayStr(new Date(r._ts)); cnt[k]=(cnt[k]||0)+1; });
+  let ok=0, total=0;
+  for(let t=day0.getTime(); t<today.getTime(); t+=86400000){
+    const dd = new Date(t); const k = todayStr(dd);
+    total++; if((cnt[k]||0) >= CFG.minPerDay) ok++;
+  }
+  const hoje = cnt[todayStr(today)]||0;
+  if(hoje >= CFG.minPerDay){ total++; ok++; }
+  const per = periodRecords(); const pd = byDorna(per, d);
+  const turn = { A:pd.filter(r=>r._turno==='A').length, B:pd.filter(r=>r._turno==='B').length, C:pd.filter(r=>r._turno==='C').length };
+  return { ok, total, pct: total? Math.round(ok/total*100) : null, hoje, turn, last: rs[rs.length-1], n: pd.length };
+}
+
+/* ---------- render: topo / monitoramento ---------- */
+function renderTopbar(){
+  const el = $('#sub-status');
+  if(connState==='error'){ el.textContent = 'Sem conexão com o banco de dados'; return; }
+  if(connState==='connecting'){ el.textContent = 'Carregando dados...'; return; }
+  const last = DATA.length ? DATA[DATA.length-1] : null;
+  el.textContent = DATA.length + ' análises' + (last ? ' · última: ' + fmtDT(last._ts) : '');
+}
+function trendTxt(k, cur, ref){
+  if(!isNum(ref)) return '—';
+  if(VAR[k].sci) return '×' + fmt(cur/ref, 2);
+  return fmtSigned(cur-ref, VAR[k].dec);
+}
+function kpiCard(v, d, recsD, all){
+  const k = v.k;
+  const lw = lastN(recsD, k, 1)[0];
+  const st = statsOf(recsD.map(r=>r[k]).filter(isNum));
+  const ta = { A:pctInRange(recsD,k,'A'), B:pctInRange(recsD,k,'B'), C:pctInRange(recsD,k,'C') };
+  const cur = lw ? lw[k] : null;
+  const L2 = lastN(all, k, 2);
+  const prev = L2[1] ? L2[1][k] : null;
+  const sr = startRec(d, k, recsD); const start = sr ? sr[k] : null;
+  const f = x => fmtVar(k, x);
+  const trend = lw ? `Δ ant. <b>${trendTxt(k,cur,prev)}</b> · Δ início <b>${trendTxt(k,cur,start)}</b>` : '';
+  return `
+    <div class="kpi-cell ${lw && isOut(k,cur)?'is-red':''}">
+      <div class="kpi-caption">${v.name}${v.unit==='%'?' (%)':''}${v.sci?' (/mL)':''}</div>
+      <div class="kpi-value-row">
+        <div class="kpi-value" style="${v.sci?'font-size:30px;':''}">${lw ? f(cur) : '—'}</div>
+        <div class="kpi-secondary">${st ? `méd ${f(st.mean)}<br>mín ${f(st.min)}<br>máx ${f(st.max)}` : 'sem dados'}</div>
+      </div>
+      <div class="kpi-trend">${trend}</div>
+      <div class="kpi-turno-lbl"><span>TA</span><span>TB</span><span>TC</span><span></span></div>
+      <div class="kpi-turno-val">${['A','B','C'].map(t=>`<span>${pctSpan(ta[t])}</span>`).join('')}<span class="unit">na faixa %</span></div>
+    </div>`;
+}
+function renderResumo(){
+  const recs = periodRecords();
+  const ds = dornasList();
+  // alertas
+  let al = [];
+  ds.forEach(d=> al = al.concat(alertsFor(d)));
+  al = al.concat(waterAlerts(), reducAlerts());
+  al.sort((a,b)=> (a.lvl==='red'?0:1)-(b.lvl==='red'?0:1));
+  $('#alerts').innerHTML = `<div class="alert-box"><h3>Alertas da POP (${al.length})</h3>` +
+    (al.length ? al.map(a=>`<div class="alert-item ${a.lvl}"><b class="d">${/^\d/.test(String(a.d))?'Dorna '+esc(a.d):esc(a.d)}</b>${a.msg}</div>`).join('')
+               : '<div class="alert-item ok">Nenhum alerta: todas as dornas dentro dos limites e com análises em dia.</div>') + '</div>';
+  // dornas
+  $('#dornas').innerHTML = ds.map(d=>{
+    const rd = byDorna(recs, d), all = byDorna(DATA, d);
+    const last = all[all.length-1];
+    const sub = last ? `última: ${fmtDT(last._ts)} · ${esc(last.analista||'—')}${last.ponto?' · '+esc(PONTO_NAME[last.ponto]||''):''}` : 'sem análises';
+    return `<div class="band-title" style="margin-top:6px;">Dorna ${esc(d)} <small>${sub}</small></div>
+      <div class="ph-kpi-row">${VARS.map(v=>kpiCard(v, d, rd, all)).join('')}</div>`;
+  }).join('') || '<div class="no-data">Nenhuma dorna configurada.</div>';
+  // gráficos
+  drawVarChart('viab', $('#ch1'), $('#lg1'), recs);
+  drawVarChart('contam', $('#ch2'), $('#lg2'), recs);
+  $('#chart-var').innerHTML = VARS.filter(v=>v.k!=='viab' && v.k!=='contam').map(v=>`<button type="button" data-v="${v.k}" class="${v.k===chartVar?'sel-ok':''}">${v.name}</button>`).join('');
+  document.querySelectorAll('#chart-var button').forEach(b=> b.addEventListener('click', ()=>{ chartVar = b.getAttribute('data-v'); renderResumo(); }));
+  $('#ch3').previousElementSibling.previousElementSibling.textContent = VAR[chartVar].name + (VAR[chartVar].sci ? ' ('+(VAR[chartVar].scale===1e8?'×10⁸':'×10⁷')+' /mL)' : (VAR[chartVar].unit==='%'?' (%)':''));
+  drawVarChart(chartVar, $('#ch3'), $('#lg3'), recs);
+  renderAcoesRecent();
+  renderAdherence();
+  renderFooter(recs);
+}
+function drawVarChart(k, el, lg, recs){
+  const v = VAR[k], sc = v.scale||1, ds = dornasList();
+  const vr = recs.filter(r=>isNum(r[k])).map(r=>{ const o={ _ts:r._ts }; o['d'+r.dorna] = r[k]/sc; return o; });
+  const series = ds.map(d=>({ key:'d'+d, name:'Dorna '+d, color:dornaColor(d), shape:dornaShape(d) }));
+  const r = rangeOf(k);
+  const rMin = isNum(r.min) ? r.min/sc : NaN, rMax = isNum(r.max) ? r.max/sc : NaN;
+  const outFn = x => isOut(k, x*sc);
+  drawChart(el, lg, vr, series, null, rMin, rMax, outFn, v.sci?2:v.dec, 'Tendência de '+v.name, { maxPts:80, maxPtsNarrow:40, clamp:[0, v.unit==='%'?100:(k==='ph'?14:null)] });
+}
+function markerSvg(shape, x, y, c){
+  if(shape==='sq') return `<rect x="${(x-3.5).toFixed(1)}" y="${(y-3.5).toFixed(1)}" width="7" height="7" fill="${c}"/>`;
+  if(shape==='tri') return `<path d="M${x.toFixed(1)},${(y-4.5).toFixed(1)} L${(x+4.5).toFixed(1)},${(y+3.5).toFixed(1)} L${(x-4.5).toFixed(1)},${(y+3.5).toFixed(1)} Z" fill="${c}"/>`;
+  return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.8" fill="${c}"/>`;
+}
+function drawChart(el, lg, recs, series, sp, rMin, rMax, outFn, dec, aria, opts){
+  opts = opts || {};
+  const W = Math.max(300, Math.round(el.clientWidth||720));
+  const pts = recs.slice(-((W<500 && opts.maxPtsNarrow) ? opts.maxPtsNarrow : (opts.maxPts||60)));
+  if(!pts.length){ el.innerHTML = '<div class="no-data">Sem leituras no período selecionado.</div>'; lg.innerHTML=''; return; }
+  const H=W<500?260:250, L=W<500?46:56, R=14, T=14, B=36, FS=W<500?14:12.5;
+  let t0 = pts[0]._ts, t1 = pts[pts.length-1]._ts; if(t1===t0) t1 = t0 + 3600000;
+  const all = [];
+  series.forEach(s=> pts.forEach(r=>{ if(isNum(r[s.key])) all.push(r[s.key]); }));
+  const hasBand = isNum(rMin) && isNum(rMax);
+  const ext = all.slice(); if(isNum(rMin)) ext.push(rMin); if(isNum(rMax)) ext.push(rMax);
+  const span = (Math.max(...ext)-Math.min(...ext)) || 1;
+  const padv = span*0.08;
+  let lo = Math.min(...ext) - padv, hi = Math.max(...ext) + padv;
+  if(opts.clamp){ if(isNum(opts.clamp[0]) && Math.min(...ext)>=opts.clamp[0]) lo = Math.max(lo, opts.clamp[0]); if(isNum(opts.clamp[1]) && Math.max(...ext)<=opts.clamp[1]) hi = Math.min(hi, opts.clamp[1]); }
+  const X = t => L + (t-t0)/(t1-t0)*(W-L-R);
+  const Y = v => T + (hi-v)/(hi-lo)*(H-T-B);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">`;
+  if(hasBand) svg += `<rect x="${L}" y="${Y(rMax).toFixed(1)}" width="${W-L-R}" height="${(Y(rMin)-Y(rMax)).toFixed(1)}" fill="#1f8a4c" opacity=".12"/>`;
+  for(let i=0;i<=5;i++){
+    const v = lo + (hi-lo)*i/5, y = Y(v);
+    svg += `<line x1="${L}" x2="${W-R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#d4d7d5" stroke-width="1"/>`;
+    svg += `<text x="${L-6}" y="${(y+3.5).toFixed(1)}" text-anchor="end" font-size="${FS}" fill="#6c716f">${fmt(v,dec)}</text>`;
+  }
+  svg += `<text x="${L}" y="${H-10}" font-size="${FS}" fill="#6c716f">${fmtDT(t0)}</text>`;
+  svg += `<text x="${W-R}" y="${H-10}" text-anchor="end" font-size="${FS}" fill="#6c716f">${fmtDT(t1)}</text>`;
+  series.forEach(s=>{
+    const sp2 = pts.filter(r=>isNum(r[s.key]));
+    if(sp2.length>1) svg += `<polyline fill="none" stroke="${s.color}" stroke-width="1.8" opacity=".75" points="${sp2.map(r=>X(r._ts).toFixed(1)+','+Y(r[s.key]).toFixed(1)).join(' ')}"/>`;
+    sp2.forEach(r=>{ svg += markerSvg(s.shape, X(r._ts), Y(r[s.key]), outFn(r[s.key]) ? '#e2231a' : s.color); });
+  });
+  svg += '</svg>';
+  el.innerHTML = svg;
+  lg.innerHTML = series.map(s=>`<span><svg width="12" height="12" viewBox="-6 -6 12 12">${markerSvg(s.shape,0,0,s.color)}</svg>${esc(s.name)}</span>`).join('')
+    + (hasBand ? '<span><span class="legend-swatch" style="background:#1f8a4c;opacity:.25;"></span>faixa de controle · ponto vermelho = fora da faixa</span>' : '<span>sem faixa de controle definida</span>');
+}
+
+function renderAcoesRecent(){
+  const el = $('#acoes-recent');
+  const c = Date.now() - Math.max(periodDays,3)*86400000;
+  const rows = ACOES.filter(a=>a._ts>=c).slice(-8).reverse();
+  el.innerHTML = '<h3>Ações registradas</h3>' + (rows.length ? rows.map(a=>`
+    <div class="rec-item"><b>${fmtDT(a._ts)}</b> · ${esc(tipoName(a.tipo))}${a.dorna?' · dorna '+esc(a.dorna):''} · ${esc(a._resp||'—')}
+      <small>${esc(acaoDetalhe(a))}</small>
+      ${a.decisao?`<small>Decisão: ${esc(a.decisao)}</small>`:''}
+      ${a.pend?`<small class="pend">Pendência para o próximo turno: ${esc(a.pend)}</small>`:''}</div>`).join('')
+    : '<div class="rec-item" style="color:var(--muted)">Nenhuma ação registrada no período. Use Lançar → Ação.</div>');
+}
+function renderAdherence(){
+  const ds = dornasList();
+  $('#adh-sub').textContent = `mínimo ${CFG.minPerDay} análise(s) por dia · verde >90% · amarelo 60–90% · vermelho <60%`;
+  const rows = ds.map(d=>{
+    const a = adherence(d);
+    if(!a) return `<tr><td><b>Dorna ${esc(d)}</b></td><td>—</td><td>—</td><td>—</td><td>—</td></tr>`;
+    const hrs = Math.floor((Date.now()-a.last._ts)/3600000);
+    return `<tr><td><b>Dorna ${esc(d)}</b></td>
+      <td><b style="color:${pctColor(a.pct)};">${a.pct===null?'—':a.pct+'%'}</b> <small style="color:var(--muted)">${a.ok}/${a.total} dias</small></td>
+      <td>${a.hoje}</td><td>A ${a.turn.A} · B ${a.turn.B} · C ${a.turn.C}</td><td>${fmtDT(a.last._ts)} <small style="color:var(--muted)">(${hrs} h)</small></td></tr>`;
+  }).join('');
+  $('#adh').innerHTML = `<div class="table-wrap" style="max-height:none;margin-bottom:14px;"><table class="adh-table">
+    <thead><tr><th>Dorna</th><th>Dias cumpridos</th><th>Hoje</th><th>Análises por turno</th><th>Última análise</th></tr></thead>
+    <tbody>${rows}</tbody></table></div>`;
+}
+function renderFooter(recs){
+  let total=0, fora=0;
+  recs.forEach(r=> VARS.forEach(v=>{ if(v.rng && isNum(r[v.k]) && (isNum(rangeOf(v.k).min)||isNum(rangeOf(v.k).max))){ total++; if(isOut(v.k,r[v.k])) fora++; } }));
+  const byT = {A:[],B:[],C:[]};
+  recs.forEach(r=> VARS.forEach(v=>{ const rg=rangeOf(v.k); if(v.rng && isNum(r[v.k]) && (isNum(rg.min)||isNum(rg.max)) && byT[r._turno]) byT[r._turno].push(isOut(v.k,r[v.k])?0:1); }));
+  const tp = t => { const a=byT[t]; const v = a.length ? Math.round(a.reduce((x,y)=>x+y,0)/a.length*100) : null; return `<span style="color:${pctColor(v)};">${v===null?'—':v+'%'}</span>`; };
+  $('#status-footer').innerHTML = `
+    <div class="sf-block"><div class="sf-label">Análises no período</div><div class="sf-val">${recs.length}</div></div>
+    <div class="sf-block"><div class="sf-label">Medições fora da faixa</div><div class="sf-val" style="${fora>0?'color:var(--red);':''}">${fora} <span style="font-size:11px;color:var(--muted);font-weight:600;">de ${total}</span></div></div>
+    <div class="sf-block sf-block-turnos"><div class="sf-label">Dentro da faixa por turno</div>
+      <div class="sf-turnos">
+        <div><div class="t-lbl">TA</div><div class="t-val">${tp('A')}</div></div>
+        <div><div class="t-lbl">TB</div><div class="t-val">${tp('B')}</div></div>
+        <div><div class="t-lbl">TC</div><div class="t-val">${tp('C')}</div></div>
+      </div></div>`;
+}
+
+/* ---------- ações (registro) ---------- */
+const TIPOS = [
+  ['nutri','Nutrição (FAN / micronutrientes)',['produto','ppm','vol','kg']],
+  ['centrif','Centrifugação / recentrifugação',['antes','depois']],
+  ['dilui','Diluição / armazenamento',['conc','dil','pes']],
+  ['antim','Antimicrobiano / acidificação',['produto','ppm','vol','kg']],
+  ['agit','Agitação / recirculação',[]],
+  ['ureia','Ureia (viabilidade < 40%)',['ppm','vol','kg']],
+  ['agua','Qualidade da água',['ufc','trat']],
+  ['limpeza','Limpeza de dornas / linhas',[]],
+  ['retorno','Preparo do retorno da moagem',['brix']],
+  ['recebido','Fermento recebido de outra unidade',['vol']],
+  ['outro','Outra ação',[]],
+];
+const TIPO_FIELDS = {}; TIPOS.forEach(t=> TIPO_FIELDS[t[0]] = t[2]);
+function tipoName(k){ const t = TIPOS.find(x=>x[0]===k); return t ? t[1] : (k||'—'); }
+function acaoDetalhe(a){
+  const p = [];
+  if(a.produto) p.push(a.produto);
+  if(isNum(a.ppm)) p.push(fmt(a.ppm,0)+' ppm');
+  if(isNum(a.vol)) p.push(fmt(a.vol,1)+' m³');
+  if(isNum(a.kg)) p.push(fmt(a.kg,1)+' kg');
+  if(isNum(a.antes)) p.push('contam. antes '+fmtSci(a.antes));
+  if(isNum(a.depois)) p.push('depois '+fmtSci(a.depois));
+  if(isNum(a.conc)) p.push('creme '+fmt(a.conc,1)+'%');
+  if(isNum(a.dil)) p.push('diluído a '+fmt(a.dil,1)+'%');
+  if(isNum(a.pes)) p.push(fmt(a.pes,0)+' pé(s)');
+  if(isNum(a.ufc)) p.push('água '+fmtSci(a.ufc)+' UFC/mL');
+  if(a.trat) p.push('trat.: '+a.trat);
+  if(isNum(a.brix)) p.push('Brix alim. '+fmt(a.brix,1));
+  if(a.texto) p.push(a.texto);
+  return p.join(' · ') || '—';
+}
+
+/* ---------- histórico ---------- */
+function renderHistory(){
+  const el = $('#history'); if(!el) return;
+  if(lancarMode==='calc'){ $('#hist-panel').classList.add('hidden'); return; }
+  $('#hist-panel').classList.remove('hidden');
+  if(lancarMode==='acao') return renderAcaoHistory(el);
+  const rows = DATA.slice(-40).reverse();
+  if(!rows.length){ el.innerHTML = '<div class="no-data">Nenhum lançamento ainda.</div>'; return; }
+  const c = (r,k)=>{ const v=r[k]; return isNum(v) ? `<td class="${isOut(k,v)?'out':''}">${fmtVar(k,v)}</td>` : '<td>—</td>'; };
+  el.innerHTML = `<div class="table-wrap"><table>
+    <thead><tr><th>Data</th><th>Hora</th><th>Turno</th><th>Analista</th><th>Dorna</th><th>Ponto</th><th>Brot. %</th><th>População</th><th>Bastonetes</th><th>Viab. %</th><th>Contam. %</th><th>pH</th><th>Álcool %</th><th>Acidez</th><th>Ferm. calc. mL</th><th>CF</th><th>Conc. %</th><th>Floc.</th><th>Homog.</th><th>Obs.</th><th></th></tr></thead>
+    <tbody>${rows.map(r=>`<tr><td>${esc((r._date||'').split('-').reverse().join('/'))}</td><td>${esc(r._hora||'—')}</td><td>${esc(r._turno||'—')}</td><td>${esc(r.analista||'—')}</td><td>${esc(r.dorna||'—')}</td><td>${esc(PONTO_NAME[r.ponto]||'—')}</td>
+      ${c(r,'brot')}${c(r,'pop')}${c(r,'bast')}${c(r,'viab')}${c(r,'contam')}${c(r,'ph')}${c(r,'alc')}${c(r,'acid')}
+      <td>${isNum(r.ferm_ml)?fmt(r.ferm_ml):'—'}</td><td>${isNum(r.cf)?fmt(r.cf):'—'}</td><td>${isNum(r.conc)?fmt(r.conc,1):'—'}</td><td>${esc(FLOC_NAME[r.floc]||'—')}</td><td>${r.homog==='nao'?'Não':(r.homog==='sim'?'Sim':'—')}</td>
+      <td style="white-space:normal;max-width:200px;">${esc(r.observacao||'')}</td>
+      <td><button class="del-btn" data-del="${esc(r._id)}" title="Excluir lançamento">🗑</button></td></tr>`).join('')}</tbody></table></div>`;
+  bindDel(el, DATA, DOC_ANA);
+}
+function renderAcaoHistory(el){
+  const rows = ACOES.slice(-40).reverse();
+  if(!rows.length){ el.innerHTML = '<div class="no-data">Nenhuma ação registrada ainda.</div>'; return; }
+  el.innerHTML = `<div class="table-wrap"><table>
+    <thead><tr><th>Data</th><th>Hora</th><th>Turno</th><th>Dorna</th><th>Tipo</th><th>Detalhes</th><th>Decisão / justificativa</th><th>Pendências</th><th>Responsável</th><th></th></tr></thead>
+    <tbody>${rows.map(a=>`<tr><td>${esc((a._date||'').split('-').reverse().join('/'))}</td><td>${esc(a._hora||'—')}</td><td>${esc(a._turno||'—')}</td><td>${esc(a.dorna||'—')}</td><td>${esc(tipoName(a.tipo))}</td>
+      <td style="white-space:normal;max-width:260px;">${esc(acaoDetalhe(a))}</td><td style="white-space:normal;max-width:200px;">${esc(a.decisao||'')}</td><td style="white-space:normal;max-width:200px;">${esc(a.pend||'')}</td><td>${esc(a._resp||'—')}</td>
+      <td><button class="del-btn" data-del="${esc(a._id)}" title="Excluir">🗑</button></td></tr>`).join('')}</tbody></table></div>`;
+  bindDel(el, ACOES, DOC_ACAO);
+}
+function bindDel(el, list, doc){
+  el.querySelectorAll('[data-del]').forEach(b=>{
+    b.addEventListener('click', async ()=>{
+      const rec = list.find(r=>r._id===b.getAttribute('data-del')); if(!rec) return;
+      if(!confirm('Excluir este lançamento?')) return;
+      const ok = await removeRecord(rec, doc);
+      if(!ok) alert('Não foi possível excluir. Verifique a conexão.');
+    });
+  });
+}
+
+/* ---------- formulários ---------- */
+let clockTimer = null;
+function setInputHandler(body, fn){ if(body._ih) body.removeEventListener('input', body._ih); body._ih = fn; body.addEventListener('input', fn); }
+function renderForm(){
+  document.querySelectorAll('#lancar-switch button').forEach(b=> b.className = b.getAttribute('data-m')===lancarMode ? 'sel-ok' : '');
+  if(lancarMode==='acao'){
+    $('#lancar-title').textContent = 'Registrar ação / intervenção';
+    $('#lancar-sub').textContent = 'Nutrição, centrifugação, diluição, antimicrobiano, ureia, água, retorno da moagem etc. Registre a decisão, a justificativa e as pendências do próximo turno.';
+    $('#lancar-hist-sub').textContent = 'As 40 ações mais recentes.';
+    renderAcaoForm();
+  }else if(lancarMode==='calc'){
+    $('#lancar-title').textContent = 'Cálculos da POP';
+    $('#lancar-sub').textContent = 'Dosagem em ppm, diluição do creme, ureia e verificação da redução de contaminação. Nada é salvo aqui.';
+    renderCalc();
+  }else{
+    $('#lancar-title').textContent = 'Registrar análise microbiológica';
+    $('#lancar-sub').textContent = 'Preencha como no boletim. A POP pede no mínimo 1 análise por dia por dorna, com a amostra homogeneizada. A hora de inclusão é automática.';
+    $('#lancar-hist-sub').textContent = 'As 40 análises mais recentes. Em vermelho: fora da faixa de controle.';
+    renderAnaForm();
+  }
+  renderHistory();
+}
+function dornaSeg(id, withAll, sel){
+  const list = dornasList().slice(); if(withAll) list.push('Todas');
+  return `<div class="seg seg-wrap" id="${id}">${list.map(d=>`<button type="button" data-v="${esc(d)}" class="${String(d)===String(sel)?'sel-ok':''}">${/^\d/.test(d)?'Dorna ':''}${esc(d)}</button>`).join('')}</div>`;
+}
+function bindSeg(id, root, onPick){
+  root.querySelectorAll('#'+id+' button').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const wasSel = b.classList.contains('sel-ok');
+      root.querySelectorAll('#'+id+' button').forEach(x=>x.className='');
+      if(onPick && onPick.toggle && wasSel){ if(onPick.fn) onPick.fn(null); return; }
+      b.className = 'sel-ok';
+      if(onPick && onPick.fn) onPick.fn(b.getAttribute('data-v'));
+      else if(typeof onPick==='function') onPick(b.getAttribute('data-v'));
+    });
+  });
+}
+function segVal(id, root){ const b = root.querySelector('#'+id+' button.sel-ok'); return b ? b.getAttribute('data-v') : null; }
+function cfInfo(cf){
+  if(!isNum(cf)) return '';
+  if(cf > CFG.cfBom) return `<b style="color:#177a3a;">CF ${fmt(cf)} — Bom.</b> FAN: 0 · micronutrição: 50–80 ppm.`;
+  if(cf >= CFG.cfReg) return `<b style="color:#c48a00;">CF ${fmt(cf)} — Regular.</b> FAN: 80–100 ppm · micronutrição: 50–80 ppm.`;
+  return `<b style="color:#d4160d;">CF ${fmt(cf)} — Atenção.</b> FAN: 80–100 ppm · micronutrição: 100–150 ppm.`;
+}
+
+function renderAnaForm(){
+  const body = $('#form-body');
+  const now = new Date();
+  const dsel = lsGet('fm_dorna') || dornasList()[0];
+  const numField = (k, label, spec, ph)=> `<div class="field num-field"><label><span>${label}</span>${spec?`<span class="spec">${spec}</span>`:''}</label><input type="text" inputmode="decimal" autocomplete="off" id="f-${k}" placeholder="${ph||''}"></div>`;
+  body.innerHTML = `
+    <div class="meta-row">
+      <div class="field"><label>Data</label><input type="date" id="f-date" value="${todayStr(now)}"></div>
+      <div class="field"><label>Hora da coleta</label><input type="time" id="f-hora" value="${hhmm(now)}"></div>
+      <div class="field"><label>Analista</label><input type="text" id="f-analista" value="${esc(lsGet('fm_analista')||'')}" placeholder="Seu nome" autocomplete="name"></div>
+      <div class="field"><label>Hora de inclusão (automática)</label><input type="text" id="f-incl" value="${hhmm(now)}" disabled></div>
+    </div>
+    <div class="field" style="margin-bottom:14px;"><label>Nº da dorna <span class="req">*</span></label>${dornaSeg('f-dorna', false, dsel)}</div>
+    <div class="field" style="margin-bottom:14px;"><label>Ponto da amostra (opcional)</label>
+      <div class="seg seg-wrap" id="f-ponto">${PONTOS.map(p=>`<button type="button" data-v="${p[0]}">${p[1]}</button>`).join('')}</div></div>
+    <div class="section-label">Análise do boletim</div>
+    <div class="fields-grid">
+      ${numField('viab','Viabilidade (%) <span class="req">*</span>',rangeTxt('viab'))}
+      ${numField('contam','Contaminação (%) <span class="req">*</span>',rangeTxt('contam'))}
+      ${numField('ph','pH <span class="req">*</span>',rangeTxt('ph'))}
+      ${numField('brot','Brotamento (%)',rangeTxt('brot'))}
+      ${numField('alc','Álcool (%)',rangeTxt('alc'))}
+      ${numField('acid','Acidez',rangeTxt('acid'))}
+      ${sciField('f-pop','População (/mL)','ex: 1,24 ×10^9')}
+      ${sciField('f-bast','Bastonetes (/mL)',rangeTxt('bast'))}
+      ${numField('ferm_ml','Fermento calculado (mL)','', '')}
+    </div>
+    <div class="section-label" style="margin-top:18px;">Complementares da POP (opcional)</div>
+    <div class="fields-grid">
+      ${numField('conc','Concentração celular do creme (%)','antes de diluir')}
+      ${numField('dil','Concentração após diluição (%)',fmt(CFG.dilMin,0)+' a '+fmt(CFG.dilMax,0)+'% sugerido')}
+      ${numField('cf','Capacidade fermentativa (CF)','define nutrição')}
+    </div>
+    <div class="cf-box hide" id="cf-box"></div>
+    <div class="fields-grid" style="margin-top:12px;">
+      <div class="field"><label>Floculação / aglomeração</label><div class="seg" id="f-floc">${FLOCS.map(f=>`<button type="button" data-v="${f[0]}">${f[1]}</button>`).join('')}</div></div>
+      <div class="field"><label>Amostra homogeneizada?</label><div class="seg" id="f-homog"><button type="button" data-v="sim">Sim</button><button type="button" data-v="nao">Não</button></div></div>
+    </div>
+    <div class="field" style="margin-top:12px;"><label>Observação (opcional)</label><input type="text" id="f-obs" placeholder="Ex.: centrífuga em manutenção"></div>
+    <div class="delta-info" id="f-info">Preencha os valores: campos fora da faixa ficam destacados.</div>
+    <div class="sticky-save-bar"><button class="btn-primary" id="btn-save">Salvar análise</button><span class="save-msg" id="save-msg">✓ Salvo</span></div>`;
+  const numKeys = ['viab','contam','ph','brot','alc','acid','ferm_ml','conc','dil','cf'];
+  const readNum = k => parseNum($('#f-'+k, body).value);
+  const refresh = ()=>{
+    const msgs = [];
+    VARS.forEach(v=>{
+      let val = v.sci ? readSci('f-'+v.k, body) : readNum(v.k);
+      const el = v.sci ? [ $('#f-'+v.k+'-m', body), $('#f-'+v.k+'-e', body) ] : [ $('#f-'+v.k, body) ];
+      const out = isNum(val) && isOut(v.k, val);
+      el.forEach(e=> e.classList.toggle('out-of-spec', out));
+      if(out) msgs.push(`${v.name} fora da faixa (${rangeTxt(v.k)})`);
+    });
+    const via = readNum('viab');
+    if(isNum(via) && via < CFG.ureiaViab) msgs.push(`<b class="bad">viabilidade abaixo de ${fmt(CFG.ureiaViab,0)}%: avaliar ureia</b>`);
+    const dil = readNum('dil');
+    if(isNum(dil) && (dil < CFG.dilMin || dil > CFG.dilMax)) msgs.push(`diluição ${fmt(dil,1)}% fora de ${fmt(CFG.dilMin,0)}–${fmt(CFG.dilMax,0)}%`);
+    $('#f-info', body).innerHTML = msgs.length ? msgs.join('<br>') : 'Preencha os valores: campos fora da faixa ficam destacados.';
+    const cf = readNum('cf'); const cb = $('#cf-box', body);
+    cb.classList.toggle('hide', !isNum(cf)); cb.innerHTML = cfInfo(cf);
+  };
+  setInputHandler(body, refresh);
+  bindSeg('f-dorna', body, v=> lsSet('fm_dorna', v));
+  bindSeg('f-ponto', body, {toggle:true});
+  bindSeg('f-floc', body, {toggle:true});
+  bindSeg('f-homog', body, {toggle:true});
+  if(clockTimer) clearInterval(clockTimer);
+  clockTimer = setInterval(()=>{ const e=$('#f-incl'); if(e) e.value = hhmm(); }, 20000);
+
+  $('#btn-save', body).addEventListener('click', async ()=>{
+    const btn = $('#btn-save', body);
+    const an = $('#f-analista', body).value.trim();
+    const date = $('#f-date', body).value, hora = $('#f-hora', body).value;
+    const dorna = segVal('f-dorna', body);
+    const bad = [];
+    if(!an) bad.push('informe o analista');
+    if(!dorna) bad.push('escolha a dorna');
+    if(!date || !hora) bad.push('informe data e hora da coleta');
+    const v = {};
+    const lim = { viab:[0,100], contam:[0,100], brot:[0,100], alc:[0,100], ph:[0,14], acid:[0,50], conc:[0,100], dil:[0,100], cf:[0,50], ferm_ml:[0,100000] };
+    numKeys.forEach(k=>{
+      const val = readNum(k); v[k] = val;
+      if(Number.isNaN(val) || (isNum(val) && (val<lim[k][0] || val>lim[k][1]))) bad.push(`${k==='ferm_ml'?'fermento calculado':(VAR[k]?VAR[k].name:k)}: valor inválido`);
+    });
+    ['viab','contam','ph'].forEach(k=>{ if(v[k]===null) bad.push('preencha '+VAR[k].name); });
+    ['pop','bast'].forEach(k=>{ v[k] = readSci('f-'+k, body); if(Number.isNaN(v[k])) bad.push(VAR[k].name+': use mantissa (ex: 1,24) e expoente inteiro (ex: 8)'); });
+    if(bad.length){ alert('Não foi possível salvar:\n• ' + bad.join('\n• ')); return; }
+    const ts = tsFrom(date, hora);
+    const rec = { _id: Date.now().toString(36)+Math.random().toString(36).slice(2,6), _date:date, _hora:hora, _hora_inclusao:hhmm(), _ts:ts, _inclusao_ts:Date.now(), _turno:turnoForTs(ts), _origem:'app', analista:an, dorna:dorna };
+    Object.keys(v).forEach(k=>{ if(isNum(v[k])) rec[k] = v[k]; });
+    const pt = segVal('f-ponto', body), fl = segVal('f-floc', body), hg = segVal('f-homog', body), ob = $('#f-obs', body).value.trim();
+    if(pt) rec.ponto = pt; if(fl) rec.floc = fl; if(hg) rec.homog = hg; if(ob) rec.observacao = ob;
+    btn.disabled = true;
+    const ok = await appendRecords([rec], DOC_ANA);
+    btn.disabled = false;
+    if(!ok){ alert('Erro ao salvar. Verifique a conexão e tente novamente.'); return; }
+    lsSet('fm_analista', an);
+    renderAnaForm(); renderHistory();
+    const m2 = $('#save-msg'); if(m2){ m2.classList.add('show'); setTimeout(()=>m2.classList.remove('show'), 2500); }
+  });
+}
+
+function renderAcaoForm(){
+  const body = $('#form-body');
+  const now = new Date();
+  const num = (k,l,s)=>`<div class="field num-field a-f" data-f="${k}"><label><span>${l}</span>${s?`<span class="spec">${s}</span>`:''}</label><input type="text" inputmode="decimal" autocomplete="off" id="a-${k}"></div>`;
+  const txt = (k,l,ph)=>`<div class="field a-f" data-f="${k}"><label>${l}</label><input type="text" id="a-${k}" placeholder="${ph||''}"></div>`;
+  const sci = (k,l,s)=>`<div class="a-f" data-f="${k}">${sciField('a-'+k,l,s)}</div>`;
+  body.innerHTML = `
+    <div class="meta-row">
+      <div class="field"><label>Data</label><input type="date" id="a-date" value="${todayStr(now)}"></div>
+      <div class="field"><label>Hora</label><input type="time" id="a-hora" value="${hhmm(now)}"></div>
+      <div class="field"><label>Responsável</label><input type="text" id="a-resp" value="${esc(lsGet('fm_analista')||'')}" placeholder="Seu nome" autocomplete="name"></div>
+    </div>
+    <div class="field" style="margin-bottom:14px;"><label>Tipo de ação <span class="req">*</span></label>
+      <div class="seg seg-wrap" id="a-tipo">${TIPOS.map(t=>`<button type="button" data-v="${t[0]}">${t[1]}</button>`).join('')}</div></div>
+    <div class="field" style="margin-bottom:14px;"><label>Dorna</label>${dornaSeg('a-dorna', true, lsGet('fm_dorna_a')||'Todas')}</div>
+    <div class="fields-grid">
+      ${txt('produto','Produto','ex: antimicrobiano autorizado')}
+      ${num('ppm','Dosagem (ppm)','')}
+      ${num('vol','Volume (m³)','')}
+      ${num('kg','Produto calculado (kg)','= m³ × ppm ÷ 1000')}
+      ${sci('antes','Contaminação antes (/mL)','')}
+      ${sci('depois','Contaminação depois (/mL)','')}
+      ${num('conc','Concentração do creme (%)','')}
+      ${num('dil','Concentração após diluição (%)',fmt(CFG.dilMin,0)+'–'+fmt(CFG.dilMax,0)+'% sugerido')}
+      ${num('pes','Nº de pés de fermento','')}
+      ${sci('ufc','Água: UFC/mL','recomendado < '+fmtSci(CFG.aguaMax))}
+      ${txt('trat','Tratamento da água','H2O2 / cloro / nenhum')}
+      ${num('brix','Brix de alimentação','')}
+    </div>
+    <div class="delta-info hide" id="a-info"></div>
+    <div class="field" style="margin-top:12px;"><label>Ação realizada / descrição</label><input type="text" id="a-texto" placeholder="O que foi feito"></div>
+    <div class="field" style="margin-top:12px;"><label>Decisão e justificativa</label><input type="text" id="a-decisao" placeholder="Por que foi decidido assim"></div>
+    <div class="field" style="margin-top:12px;"><label>Pendências para o próximo turno</label><input type="text" id="a-pend" placeholder="O que o próximo turno precisa fazer"></div>
+    <div class="sticky-save-bar"><button class="btn-primary" id="btn-save">Salvar ação</button><span class="save-msg" id="save-msg">✓ Salvo</span></div>`;
+  const applyType = ()=>{
+    const t = segVal('a-tipo', body); const fs = t ? TIPO_FIELDS[t] : [];
+    body.querySelectorAll('.a-f').forEach(e=> e.classList.toggle('hide', !fs.includes(e.getAttribute('data-f'))));
+    if(t==='ureia' && !$('#a-ppm',body).value) $('#a-ppm',body).value = '100';
+    refresh();
+  };
+  const refresh = ()=>{
+    const info = $('#a-info', body); const t = segVal('a-tipo', body); const msgs = [];
+    const vol = parseNum($('#a-vol',body).value), ppm = parseNum($('#a-ppm',body).value);
+    if(isNum(vol) && isNum(ppm)){ $('#a-kg',body).value = fmt(vol*ppm/1000,2); }
+    else if($('#a-kg',body)) $('#a-kg',body).value = '';
+    if(t==='centrif'){
+      const a = readSci('a-antes', body), d = readSci('a-depois', body);
+      if(isNum(a) && isNum(d)){ const f=a/d; msgs.push(f>=CFG.reducMin ? `<b class="good">redução de ${fmt(f,1)}× — atinge ${fmt(CFG.reducMin,0)}× (1 ordem de grandeza)</b>` : `<b class="bad">redução de ${fmt(f,1)}× — abaixo de ${fmt(CFG.reducMin,0)}×: avaliar recentrifugação</b>`); }
+    }
+    if(t==='dilui'){ const c = parseNum($('#a-dil',body).value); if(isNum(c) && (c<CFG.dilMin||c>CFG.dilMax)) msgs.push(`<b class="bad">diluição fora de ${fmt(CFG.dilMin,0)}–${fmt(CFG.dilMax,0)}%</b>`); }
+    if(t==='agua'){ const u = readSci('a-ufc', body); if(isNum(u)) msgs.push(u>CFG.aguaMax ? `<b class="bad">acima de ${fmtSci(CFG.aguaMax)} UFC/mL: tratar a água (H2O2 ou cloro)</b>` : `<b class="good">dentro do recomendado</b>`); }
+    info.classList.toggle('hide', !msgs.length); info.innerHTML = msgs.join('<br>');
+  };
+  $('#a-kg', body).readOnly = true;
+  setInputHandler(body, refresh);
+  bindSeg('a-tipo', body, applyType);
+  bindSeg('a-dorna', body, v=> lsSet('fm_dorna_a', v));
+  applyType();
+
+  $('#btn-save', body).addEventListener('click', async ()=>{
+    const btn = $('#btn-save', body);
+    const resp = $('#a-resp', body).value.trim(), date = $('#a-date', body).value, hora = $('#a-hora', body).value;
+    const tipo = segVal('a-tipo', body), dorna = segVal('a-dorna', body);
+    const bad = [];
+    if(!resp) bad.push('informe o responsável');
+    if(!tipo) bad.push('escolha o tipo de ação');
+    if(!date || !hora) bad.push('informe data e hora');
+    const rec = { _id: Date.now().toString(36)+Math.random().toString(36).slice(2,6), _date:date, _hora:hora, _ts: (date&&hora)?tsFrom(date,hora):Date.now(), _inclusao_ts:Date.now(), _resp:resp, tipo:tipo, dorna:dorna||'Todas' };
+    rec._turno = turnoForTs(rec._ts);
+    const fs = tipo ? TIPO_FIELDS[tipo] : [];
+    ['ppm','vol','conc','dil','pes','brix'].forEach(k=>{
+      if(!fs.includes(k)) return; const v = parseNum($('#a-'+k,body).value);
+      if(Number.isNaN(v) || (isNum(v) && v<0)) bad.push(k+': valor inválido'); else if(isNum(v)) rec[k]=v;
+    });
+    if(isNum(rec.dil) && rec.dil>100) bad.push('concentração após diluição inválida');
+    ['antes','depois','ufc'].forEach(k=>{
+      if(!fs.includes(k)) return; const v = readSci('a-'+k, body);
+      if(Number.isNaN(v)) bad.push(k+': use mantissa e expoente inteiro'); else if(isNum(v)) rec[k]=v;
+    });
+    ['produto','trat'].forEach(k=>{ if(fs.includes(k)){ const s=$('#a-'+k,body).value.trim(); if(s) rec[k]=s; } });
+    if(isNum(rec.vol) && isNum(rec.ppm)) rec.kg = Math.round(rec.vol*rec.ppm)/1000;
+    ['texto','decisao','pend'].forEach(k=>{ const s=$('#a-'+k,body).value.trim(); if(s) rec[k]=s; });
+    if(bad.length){ alert('Não foi possível salvar:\n• ' + bad.join('\n• ')); return; }
+    btn.disabled = true;
+    const ok = await appendRecords([rec], DOC_ACAO);
+    btn.disabled = false;
+    if(!ok){ alert('Erro ao salvar. Verifique a conexão e tente novamente.'); return; }
+    lsSet('fm_analista', resp);
+    renderAcaoForm(); renderHistory();
+    const m2 = $('#save-msg'); if(m2){ m2.classList.add('show'); setTimeout(()=>m2.classList.remove('show'), 2500); }
+  });
+}
+
+/* ---------- cálculos ---------- */
+function renderCalc(){
+  const body = $('#form-body');
+  const nf = (id,l,s)=>`<div class="field num-field"><label><span>${l}</span>${s?`<span class="spec">${s}</span>`:''}</label><input type="text" inputmode="decimal" autocomplete="off" id="${id}"></div>`;
+  body.innerHTML = `
+    <div class="section-label">1) Dosagem em ppm</div>
+    <div class="fields-grid">${nf('c1-vol','Volume (m³)','')}${nf('c1-ppm','Dosagem (ppm)','')}</div>
+    <div class="calc-res" id="c1-res">Produto (kg) = volume (m³) × ppm ÷ 1000. Exemplo: 200 ppm em 250 m³ = 50 kg.</div>
+    <div class="section-label" style="margin-top:20px;">2) Diluição do creme (armazenamento)</div>
+    <div class="fields-grid">${nf('c2-v','Volume de creme (m³)','')}${nf('c2-c1','Concentração do creme (%)','')}${nf('c2-c2','Concentração desejada (%)',fmt(CFG.dilMin,0)+' a '+fmt(CFG.dilMax,0)+' sugerido')}</div>
+    <div class="calc-res" id="c2-res">Água a adicionar = volume × (concentração do creme ÷ desejada − 1). Adicione aos poucos, homogeneíze e confirme a concentração final.</div>
+    <div class="section-label" style="margin-top:20px;">3) Ureia (viabilidade &lt; ${fmt(CFG.ureiaViab,0)}%)</div>
+    <div class="fields-grid">${nf('c3-vol','Volume de fermento armazenado (m³)','')}${nf('c3-ppm','Dosagem (ppm)','referência 100')}</div>
+    <div class="calc-res" id="c3-res">Ureia (kg) = m³ × ppm ÷ 1000, diluída 1:3 em água.</div>
+    <div class="section-label" style="margin-top:20px;">4) Redução de contaminação (antes da estocagem)</div>
+    <div class="fields-grid">${sciField('c4a','Antes (/mL)','ex: 5,0 ×10^7')}${sciField('c4d','Depois (/mL)','ex: 5,0 ×10^6')}</div>
+    <div class="calc-res" id="c4-res">A POP busca no mínimo 1 ordem de grandeza de redução (5,0×10⁷ → 5,0×10⁶ vale; 5,0×10⁷ → 1,0×10⁷ não vale).</div>`;
+  const g = id => parseNum($('#'+id, body).value);
+  const run = ()=>{
+    const v1=g('c1-vol'), p1=g('c1-ppm');
+    if(isNum(v1)&&isNum(p1)) $('#c1-res',body).innerHTML = `Produto necessário: <b>${fmt(v1*p1/1000,2)} kg</b>`;
+    const v2=g('c2-v'), a=g('c2-c1'), b=g('c2-c2');
+    if(isNum(v2)&&isNum(a)&&isNum(b)&&b>0){
+      if(a<=b) $('#c2-res',body).innerHTML = '<span class="bad">A concentração do creme precisa ser maior que a desejada.</span>';
+      else{ const w = v2*(a/b-1); $('#c2-res',body).innerHTML = `Água a adicionar: <b>${fmt(w,2)} m³</b> · volume final: <b>${fmt(v2+w,2)} m³</b>${(b<CFG.dilMin||b>CFG.dilMax)?` <span class="bad">(fora de ${fmt(CFG.dilMin,0)}–${fmt(CFG.dilMax,0)}%)</span>`:''}`; }
+    }
+    const v3=g('c3-vol'), p3=g('c3-ppm');
+    if(isNum(v3)&&isNum(p3)){ const k=v3*p3/1000; $('#c3-res',body).innerHTML = `Ureia: <b>${fmt(k,2)} kg</b> · diluir 1:3 em água (≈ <b>${fmt(k*3,1)} L</b> de água)`; }
+    const x=readSci('c4a',body), y=readSci('c4d',body);
+    if(isNum(x)&&isNum(y)){ const f=x/y; $('#c4-res',body).innerHTML = `Redução de <b>${fmt(f,1)}×</b> — ` + (f>=CFG.reducMin ? '<b class="good">atinge 1 ordem de grandeza</b>' : '<b class="bad">não atinge 1 ordem de grandeza: avaliar recentrifugação</b>'); }
+  };
+  setInputHandler(body, run);
+}
+
+/* ---------- configurações ---------- */
+function renderConfig(){
+  const box = $('#cfg-ranges');
+  box.innerHTML = VARS.map(v=>{
+    const r = rangeOf(v.k);
+    if(v.sci) return `<div class="field"><label>${v.name} — mínimo (/mL)</label><div class="sci"><input type="text" inputmode="decimal" id="cfg-${v.k}-minm" placeholder="mant."><span>×10^</span><input type="text" inputmode="numeric" id="cfg-${v.k}-mine" placeholder="exp."></div></div>
+      <div class="field"><label>${v.name} — máximo (/mL)</label><div class="sci"><input type="text" inputmode="decimal" id="cfg-${v.k}-maxm" placeholder="mant."><span>×10^</span><input type="text" inputmode="numeric" id="cfg-${v.k}-maxe" placeholder="exp."></div></div>`;
+    return `<div class="field"><label>${v.name} — mínimo</label><input type="text" inputmode="decimal" id="cfg-${v.k}-min"></div><div class="field"><label>${v.name} — máximo</label><input type="text" inputmode="decimal" id="cfg-${v.k}-max"></div>`;
+  }).join('');
+  const sv = (id,x)=>{ const e=$('#'+id); if(e) e.value = isNum(x) ? String(x).replace('.',',') : ''; };
+  VARS.forEach(v=>{
+    const r = rangeOf(v.k);
+    if(v.sci){
+      ['min','max'].forEach(w=>{
+        const x = r[w]; if(isNum(x) && x>0){ let e=Math.floor(Math.log10(x)), m=Math.round(x/Math.pow(10,e)*100)/100; if(m>=10){m/=10;e++;} sv(`cfg-${v.k}-${w}m`, m); sv(`cfg-${v.k}-${w}e`, e); }
+      });
+    }else{ sv(`cfg-${v.k}-min`, r.min); sv(`cfg-${v.k}-max`, r.max); }
+  });
+  $('#cfg-dornas').value = (CFG.dornas||[]).join(', ');
+  sv('cfg-minday', CFG.minPerDay);
+  sv('cfg-viabq', CFG.alert.viabQ); sv('cfg-contr', CFG.alert.contR); sv('cfg-acidr', CFG.alert.acidR); sv('cfg-phv', CFG.alert.phV); sv('cfg-alcv', CFG.alert.alcV);
+  sv('cfg-urea', CFG.ureiaViab); sv('cfg-dilmin', CFG.dilMin); sv('cfg-dilmax', CFG.dilMax);
+  sv('cfg-cfbom', CFG.cfBom); sv('cfg-cfreg', CFG.cfReg); sv('cfg-reduc', CFG.reducMin);
+  { const x = CFG.aguaMax; if(isNum(x)&&x>0){ let e=Math.floor(Math.log10(x)), m=Math.round(x/Math.pow(10,e)*100)/100; if(m>=10){m/=10;e++;} sv('cfg-agua-m',m); sv('cfg-agua-e',e); } }
+}
+function readCfg(){
+  const bad = [];
+  const n = (id,label,min)=>{ const v = parseNum($('#'+id).value); if(Number.isNaN(v) || (isNum(v) && min!==undefined && v<min)) { bad.push(label); return null; } return v; };
+  const c = JSON.parse(JSON.stringify(CFG));
+  const ds = $('#cfg-dornas').value.split(/[,;]+/).map(s=>s.trim()).filter(Boolean);
+  if(!ds.length) bad.push('informe ao menos uma dorna'); else c.dornas = Array.from(new Set(ds));
+  const md = n('cfg-minday','análises mínimas por dia',1); if(isNum(md)) c.minPerDay = Math.round(md);
+  VARS.forEach(v=>{
+    ['min','max'].forEach(w=>{
+      if(v.sci){
+        const m = parseNum($(`#cfg-${v.k}-${w}m`).value), e = parseNum($(`#cfg-${v.k}-${w}e`).value);
+        if(m===null && e===null) c.rng[v.k][w] = null;
+        else if(!isNum(m)||!isNum(e)||m<=0) { bad.push(`${v.name} ${w==='min'?'mínimo':'máximo'}: use mantissa e expoente`); }
+        else c.rng[v.k][w] = m*Math.pow(10,Math.round(e));
+      }else{
+        const x = parseNum($(`#cfg-${v.k}-${w}`).value);
+        if(Number.isNaN(x)) bad.push(`${v.name} ${w==='min'?'mínimo':'máximo'}: valor inválido`); else c.rng[v.k][w] = x;
+      }
+    });
+    const r = c.rng[v.k]; if(isNum(r.min) && isNum(r.max) && r.min>r.max) bad.push(`${v.name}: mínimo maior que o máximo`);
+  });
+  const set = (id,label,fn)=>{ const x = n(id,label,0); if(isNum(x)) fn(x); };
+  set('cfg-viabq','queda de viabilidade',x=>c.alert.viabQ=x); set('cfg-contr','alta de contaminação',x=>c.alert.contR=x);
+  set('cfg-acidr','alta de acidez',x=>c.alert.acidR=x); set('cfg-phv','variação de pH',x=>c.alert.phV=x); set('cfg-alcv','variação de álcool',x=>c.alert.alcV=x);
+  set('cfg-urea','viabilidade para ureia',x=>c.ureiaViab=x); set('cfg-dilmin','diluição mínima',x=>c.dilMin=x); set('cfg-dilmax','diluição máxima',x=>c.dilMax=x);
+  set('cfg-cfbom','CF bom',x=>c.cfBom=x); set('cfg-cfreg','CF regular',x=>c.cfReg=x); set('cfg-reduc','redução mínima',x=>c.reducMin=x);
+  const am = parseNum($('#cfg-agua-m').value), ae = parseNum($('#cfg-agua-e').value);
+  if(!isNum(am)||!isNum(ae)||am<=0) bad.push('água: use mantissa e expoente'); else c.aguaMax = am*Math.pow(10,Math.round(ae));
+  if(c.dilMin>c.dilMax) bad.push('diluição mínima maior que a máxima');
+  return { c, bad };
+}
+async function onSaveConfig(){
+  const { c, bad } = readCfg();
+  if(bad.length){ alert('Não foi possível salvar:\n• ' + bad.join('\n• ')); return; }
+  CFG = c;
+  const ok = await saveConfig();
+  if(!ok){ alert('Erro ao salvar. Verifique a conexão.'); return; }
+  const m = $('#cfg-msg'); m.classList.add('show'); setTimeout(()=>m.classList.remove('show'), 2500);
+  renderResumo();
+}
+
+/* ---------- dados de teste ---------- */
+function gauss(){ return (Math.random()+Math.random()+Math.random()+Math.random()-2)/0.58; }
+async function seedDemo(){
+  if(!confirm('Carregar dados fictícios dos últimos 5 dias (análises e ações)? Eles se somam aos lançamentos atuais.')) return;
+  const recs = [], acs = [], now = Date.now();
+  const ds = dornasList();
+  const names = ['Samara','Ana Cristina','Vanessa','Beatriz'];
+  for(let day=5; day>=0; day--){
+    [2,8,14,20].forEach((h,idx)=>{
+      ds.forEach((d,di)=>{
+        const base = new Date(now - day*86400000); base.setHours(h, 5+di*10, 0, 0);
+        const ts = base.getTime(); if(ts>now) return;
+        const prog = (5-day)/5;
+        const pop = 1.0e9*(1+0.3*prog+0.05*gauss());
+        recs.push({ _id:'demo-'+ts+'-'+d, _date:todayStr(base), _hora:hhmm(base), _ts:ts, _turno:turnoForTs(ts), _origem:'demo', analista:names[(idx+di)%names.length], dorna:String(d),
+          brot:Math.max(1,4.5+0.8*gauss()), pop:pop, bast:6e7*(1+prog*0.6+0.1*gauss()), viab:Math.min(99,Math.max(60,84-6*prog+1.5*gauss())),
+          contam:Math.max(1,6+9*prog+1.5*gauss()), ph:Math.max(3,4.4-0.6*prog+0.15*gauss()), alc:Math.max(0.5,1.7+0.15*gauss()), acid:Math.max(0.5,1.2+0.3*prog+0.08*gauss()),
+          ferm_ml:Math.max(5,20+4*gauss()), observacao:'Exemplo (dados fictícios)' });
+      });
+    });
+  }
+  const t = new Date(now - 86400000); t.setHours(9,30,0,0);
+  acs.push({ _id:'demo-a1', _date:todayStr(t), _hora:'09:30', _ts:t.getTime(), _turno:'A', _resp:'Exemplo', tipo:'antim', dorna:'Todas', produto:'Antimicrobiano (exemplo)', ppm:200, vol:250, kg:50, decisao:'Intervenção periódica com recirculação (exemplo)', pend:'Reavaliar contaminação na próxima análise' });
+  const ok1 = await appendRecords(recs, DOC_ANA), ok2 = await appendRecords(acs, DOC_ACAO);
+  if(!(ok1&&ok2)) alert('Erro ao carregar dados de exemplo.');
+}
+async function clearAll(){
+  if(!confirm('Apagar TODAS as análises e ações lançadas? Isso não pode ser desfeito.')) return;
+  if(!confirm('Tem certeza? Os dados importados do boletim também serão apagados.')) return;
+  seeded = true; await saveConfig();
+  const a = await clearRecords(DOC_ANA), b = await clearRecords(DOC_ACAO);
+  if(!(a&&b)) alert('Erro ao apagar. Verifique a conexão.');
+}
+
+/* ---------- navegação ---------- */
+function switchTab(tab){
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b=> b.classList.toggle('active', b.getAttribute('data-tab')===tab));
+  ['resumo','lancar','config'].forEach(t=> $('#tab-'+t).classList.toggle('hidden', t!==tab));
+  if(tab==='lancar') renderForm();
+  if(tab==='config') renderConfig();
+  if(tab==='resumo') renderResumo();
+  window.scrollTo(0,0);
+}
+async function init(){
+  if(!CONFIG_OK || !db){
+    $('#setup-banner').classList.remove('hidden');
+    $('#setup-issues').textContent = !CONFIG_OK ? 'config.js não encontrado ou ainda com os valores de exemplo.' : 'Não foi possível iniciar o Firebase — confira os valores do config.js.';
+    return;
+  }
+  $('#app-root').classList.remove('hidden');
+  document.querySelectorAll('.tab-btn').forEach(b=> b.addEventListener('click', ()=> switchTab(b.getAttribute('data-tab'))));
+  $('#period-sel').addEventListener('change', e=>{ periodDays = Number(e.target.value); renderResumo(); });
+  document.querySelectorAll('#lancar-switch button').forEach(b=> b.addEventListener('click', ()=>{ lancarMode = b.getAttribute('data-m'); renderForm(); }));
+  $('#cfg-save').addEventListener('click', onSaveConfig);
+  $('#btn-import').addEventListener('click', async ()=>{ if(!confirm('Reimportar os 10 lançamentos do boletim? Registros já existentes não são duplicados.')) return; const ok = await importBoletim(); if(!ok) alert('Erro ao importar.'); });
+  $('#btn-seed-demo').addEventListener('click', seedDemo);
+  $('#btn-clear-all').addEventListener('click', clearAll);
+  let rzT=null, lastW=window.innerWidth;
+  window.addEventListener('resize', ()=>{ clearTimeout(rzT); rzT=setTimeout(()=>{ if(window.innerWidth!==lastW){ lastW=window.innerWidth; if(currentTab==='resumo') renderResumo(); } }, 250); });
+  renderTopbar();
+  await loadConfig();
+  renderResumo(); renderHistory();
+  subscribeRecords();
+  setInterval(()=>{ if(currentTab==='resumo') renderResumo(); }, 5*60000);
+}
+init();
+
+</script>
+</body>
+</html>
